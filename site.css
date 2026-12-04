@@ -134,6 +134,7 @@ a.arch-photo:hover img{transform:scale(1.04)}
 .main-nav a{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 13px;font-size:15px;font-weight:600;white-space:nowrap;transition:color .25s}
 .main-nav a:hover{color:var(--ink)}
 .main-nav a .icon{width:22px;height:22px;color:var(--ink);transition:color .25s}
+:is(.main-nav,.sheet-nav) a .icon{stroke-width:1.9}
 /* the display font sits ~1px low (Latin) and ~1px high (Bangla) in its line box: put the letters' body on the icon's centre line */
 :is(.main-nav,.sheet-nav) a .l-bn{position:relative;top:1px}
 .main-nav a .icon{translate:0 -.5px}
@@ -761,7 +762,7 @@ html[data-lang=bn] .yt-stats dt{letter-spacing:0;text-transform:none;font-size:1
 .yt-new{justify-self:start;padding:3px 10px;border-radius:999px;background:var(--sun);color:var(--ink);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .yt-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s3)}
 .yt-thumb{display:grid;gap:12px;width:100%;text-align:left;color:var(--ivory)}
-.yt-thumb-img{position:relative;display:block;aspect-ratio:16/9;border:1.5px solid rgba(255,250,241,.35);border-radius:var(--r);overflow:hidden;transition:border-color .2s,transform .35s var(--pop)}
+.yt-thumb-img{position:relative;display:block;aspect-ratio:16/9;border:1.5px solid rgba(255,250,241,.35);border-radius:var(--r-sm);overflow:hidden;transition:border-color .2s,transform .35s var(--pop)}
 .yt-thumb-img img{width:100%;height:100%;object-fit:cover}
 .yt-thumb-img .icon{position:absolute;right:6px;bottom:6px;width:22px;height:22px;padding:4px;border-radius:50%;background:rgba(20,12,8,.75);fill:var(--white);stroke:none}
 .yt-thumb:hover .yt-thumb-img{transform:translateY(-3px);border-color:var(--sun)}
