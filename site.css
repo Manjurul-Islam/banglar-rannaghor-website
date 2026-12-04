@@ -135,7 +135,9 @@ a.arch-photo:hover img{transform:scale(1.04)}
 .main-nav a:hover{color:var(--ink)}
 .main-nav a .icon{width:22px;height:22px;color:var(--ink);transition:color .25s}
 /* the display font sits ~1px low (Latin) and ~1px high (Bangla) in its line box: put the letters' body on the icon's centre line */
-:is(.main-nav,.sheet-nav) a .l-en{position:relative;top:-1px}:is(.main-nav,.sheet-nav) a .l-bn{position:relative;top:1px}
+:is(.main-nav,.sheet-nav) a .l-bn{position:relative;top:1px}
+.main-nav a .icon{translate:0 -.5px}
+.main-nav a{padding-top:2px}
 .sheet-ic .icon{width:22px;height:22px}
 .main-nav a[aria-current=page]{color:var(--chili);font-weight:700}
 .main-nav a[aria-current=page] .icon{color:var(--chili)}
