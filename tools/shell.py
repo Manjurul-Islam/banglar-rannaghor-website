@@ -3,7 +3,7 @@
 from html import escape as E
 from i18n import L, A
 
-V = '20'
+V = '21'
 YOUTUBE = 'https://www.youtube.com/channel/UCcf99XTO-KPPAGs03HcNXdA'
 INSTAGRAM = 'https://www.instagram.com/banglarrannaghor/'
 
@@ -101,7 +101,7 @@ def head(title, description, page, title_bn=''):
 <meta name="br-title-bn" content="{E(full_bn)}">
 <meta name="description" content="{E(description)}">
 <meta name="theme-color" content="#fff3df">
-<link rel="icon" href="/assets/mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico?v={V}" sizes="48x48"><link rel="icon" href="/assets/mark.svg?v={V}" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png?v={V}" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v={V}"><link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css?v={V}">
 <script src="/loader.js?v={V}"></script>

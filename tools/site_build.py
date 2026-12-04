@@ -14,11 +14,12 @@ RECIPES, GUIDES = sitedata.load()
 BY_SLUG = {r['slug']: r for r in RECIPES}
 CAT_ICON = {k: i for k, _, i in CATEGORIES}
 COUNT = len(RECIPES)
+from titlecase import apply_titles, titlecase
 PAGES = []
 YT = json.loads((P / 'tools' / 'data' / 'youtube.json').read_text(encoding='utf-8'))
 from sitedata import sentence as _sentence
 for _v in YT['videos']:
-    _v['title'] = _sentence(_v['title'])
+    _v['title'] = titlecase(_sentence(_v['title']))
 
 
 def views(n):
@@ -61,7 +62,7 @@ def write(path, page, title, title_bn, description, body, attrs=''):
     html = head(title, description, page, title_bn)
     if attrs: html = html.replace(f'<body data-page="{page}">', f'<body data-page="{page}" {attrs}>')
     out = P / path; out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(html + header(page) + body + footer(), encoding='utf-8'); PAGES.append(path)
+    out.write_text(apply_titles(html + header(page) + body + footer()), encoding='utf-8'); PAGES.append(path)
 
 
 def sticker(ic, en, bn, cls=''):

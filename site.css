@@ -128,7 +128,7 @@ a.arch-photo:hover img{transform:scale(1.04)}
 .brand-text{display:grid;font:800 20px/.95 var(--display);font-variation-settings:var(--soft);letter-spacing:-.01em}
 .brand-stack{display:grid}
 .brand-stack span:last-child{color:var(--ink)}
-.brand-light{color:var(--sun)}.brand-light .brand-mark{color:var(--sun);--brand-fg:var(--ink)}.brand-light .brand-stack span:last-child{color:var(--ivory)}
+.brand-light{color:var(--ivory)}.brand-light .brand-mark{color:var(--ink);--brand-fg:var(--paper)}.brand-light .brand-stack span:last-child{color:var(--ivory)}
 .main-nav{position:relative;display:flex;align-items:center;gap:4px;margin-inline:auto}
 .main-nav a{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 13px;font-size:15px;font-weight:600;white-space:nowrap;transition:color .25s}
 .main-nav a:hover{color:var(--ink)}
@@ -393,8 +393,8 @@ html[data-lang=bn] .hero h1{line-height:1.08}
 .index-copy{font-size:15px;line-height:1.5}
 .round-go{margin-top:auto;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--ivory);transition:transform .4s var(--pop)}
 .index-card:hover .round-go{transform:rotate(-45deg)}
-.polaroid{display:block;padding:12px 12px 0;border:var(--bw) solid var(--ink);background:var(--white);transform:rotate(2.2deg);transition:transform .45s var(--pop),box-shadow .3s}
-.polaroid img{aspect-ratio:.9;object-fit:cover;object-position:center 30%;width:100%}
+.polaroid{display:block;padding:12px 12px 0;border:var(--bw) solid var(--ink);border-radius:var(--r);overflow:hidden;background:var(--white);transform:rotate(2.2deg);transition:transform .45s var(--pop),box-shadow .3s}
+.polaroid img{border-radius:10px;aspect-ratio:.9;object-fit:cover;object-position:center 30%;width:100%}
 .polaroid>span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;font:italic 600 21px/1 var(--display);font-variation-settings:var(--soft)}
 a.polaroid:hover{transform:rotate(0) translateY(-8px);box-shadow:var(--lift-lg)}
 .polaroid-lg{max-width:420px;margin-inline:auto}
@@ -410,8 +410,11 @@ a.ticket:hover{transform:rotate(-1.5deg) translateX(6px)}
 .ticket-price{align-self:center;font:700 clamp(22px,2vw,30px)/1 var(--display);font:700 round(clamp(22px,2vw,30px),1px)/1 var(--display);text-align:right}
 .ticket-price small{font:600 14px var(--body)}
 .ticket-perk{grid-column:1/-1;padding-top:var(--s3);border-top:var(--bw) dashed var(--ink);font-size:14px}
-.st-ticket{top:-34px;right:34%;width:76px;background:var(--chili);color:var(--ivory);filter:drop-shadow(2px 3px 0 var(--ink))}
-.st-ticket .icon{color:var(--ivory);fill:var(--ivory)}
+.st-ticket,.st-plan{width:104px;background:var(--chili);color:var(--ivory);font-size:15px;line-height:1.05;letter-spacing:.01em;filter:drop-shadow(3px 4px 0 var(--ink))}
+.st-ticket>span,.st-plan>span{gap:5px;padding:14px}
+.st-ticket .icon,.st-plan .icon{width:20px;height:20px;color:var(--ivory);fill:var(--ivory);stroke-width:1.75}
+.st-ticket{top:-50px;right:auto;left:calc(50% - 40px);transform:rotate(8deg)}
+.ticket-hot:hover>.st-ticket{transform:rotate(14deg) scale(1.06)}
 .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,36px);gap:round(clamp(20px,3vw,36px),1px);max-width:960px;margin:0 auto var(--s5);padding-top:24px}
 .plan{position:relative;display:flex;flex-direction:column;padding:clamp(24px,3vw,40px);padding:round(clamp(24px,3vw,40px),1px);border:var(--bw) solid var(--ink);border-radius:var(--r-lg);background:var(--ivory);box-shadow:var(--lift)}
 .plan-hot{background:var(--sun);box-shadow:var(--lift-lg)}
@@ -425,8 +428,7 @@ html[data-lang=bn] .plan-tag{letter-spacing:0;text-transform:none;font-size:13px
 .plan .ticks{margin-bottom:var(--s6)}
 .plan .btn{margin-top:auto}
 .plan.is-current{outline:4px solid var(--leaf);outline-offset:4px}
-.st-plan{top:-38px;right:20px;background:var(--chili);color:var(--ivory);transform:rotate(8deg);filter:drop-shadow(3px 4px 0 var(--ink))}
-.st-plan .icon{color:var(--ivory);fill:var(--ivory)}
+.st-plan{top:-44px;right:20px;transform:rotate(8deg)}
 .plan-hot:hover>.st-plan{transform:rotate(14deg) scale(1.06)}
 .ticks{display:grid;gap:var(--s3)}
 .ticks li{display:grid;grid-template-columns:24px 1fr;gap:var(--s2);align-items:start;line-height:1.45}
@@ -783,6 +785,7 @@ html[data-lang=bn] .meal-now{text-transform:none;letter-spacing:0}
 .reveal.in{opacity:1;translate:0 0}
 
 /* ============ stepped spacing tokens (whole pixels per breakpoint) ============ */
+@media(min-width:861px) and (max-width:1180px){.ticket{grid-template-columns:minmax(0,1fr)}.ticket-price{text-align:left}.st-ticket{top:-40px;left:auto;right:14px;width:92px;font-size:14px}.st-ticket .icon{width:18px;height:18px}}
 @media(max-width:1279px){:root{--gutter:40px;--sec:100px;--sec-tight:56px;--hero-pt:56px;--hero-pb:88px;--ph-pt:40px;--ph-pb:64px;--rh-pb:72px;--head-gap:40px;--grid-y:36px;--grid-x:24px;--split-gap:64px}}
 @media(max-width:860px){:root{--gutter:32px;--sec:84px;--sec-tight:48px;--hero-pt:40px;--hero-pb:72px;--ph-pt:32px;--ph-pb:56px;--rh-pb:64px;--head-gap:32px;--grid-y:32px;--grid-x:20px;--split-gap:40px}}
 @media(max-width:640px){:root{--gutter:20px;--sec:64px;--sec-tight:40px;--hero-pt:32px;--hero-pb:64px;--ph-pt:28px;--ph-pb:44px;--rh-pb:48px;--head-gap:24px;--grid-y:28px;--grid-x:14px;--split-gap:32px}}
@@ -883,7 +886,7 @@ html[data-lang=bn] .meal-now{text-transform:none;letter-spacing:0}
  .crack-btn{width:100%}.crack-face{width:100%;justify-content:center}
  .polaroid{max-width:320px;width:100%;justify-self:center}
  .regions{grid-template-columns:minmax(0,1fr)}
- .ticket{grid-template-columns:minmax(0,1fr);padding:20px 26px}.ticket-price{text-align:left}.st-ticket{width:68px;top:-30px;right:14px}
+ .ticket{grid-template-columns:minmax(0,1fr);padding:20px 26px}.ticket-price{text-align:left}.st-ticket,.st-plan{width:92px;font-size:14px}.st-ticket .icon,.st-plan .icon{width:18px;height:18px}.st-ticket{top:-40px;left:auto;right:14px}
  .st-table{right:-6px}.st-recipe{left:-6px;top:-8px}
  .page-hero-in{grid-template-columns:minmax(0,1fr)}.hero-badge{display:none}
  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}

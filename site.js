@@ -99,7 +99,7 @@ function savedList(){
 }
 function savedPage(){
  const box = $('#saved-grid');if(!box) return;const list = [...saved].map(id => byId.get(id)).filter(Boolean);
- box.innerHTML = list.length ? list.map(card).join('') : `<div class="empty-state"><h2>${L('Your recipe box is <em>empty</em>', 'রেসিপির বাক্স <em>খালি</em>')}</h2><p>${L('Bookmark a dish from any recipe card and it will wait for you here.', 'যেকোনো রেসিপি কার্ড থেকে বুকমার্ক করুন, এখানে আপনার অপেক্ষায় থাকবে।')}</p><a class="btn btn-primary" href="/recipes/">${L('Browse recipes', 'রেসিপি দেখুন')}${icon('arrow')}</a></div>`;
+ box.innerHTML = list.length ? list.map(card).join('') : `<div class="empty-state"><h2>${L('Your Recipe Box Is <em>Empty</em>', 'রেসিপির বাক্স <em>খালি</em>')}</h2><p>${L('Bookmark a dish from any recipe card and it will wait for you here.', 'যেকোনো রেসিপি কার্ড থেকে বুকমার্ক করুন, এখানে আপনার অপেক্ষায় থাকবে।')}</p><a class="btn btn-primary" href="/recipes/">${L('Browse recipes', 'রেসিপি দেখুন')}${icon('arrow')}</a></div>`;
 }
 function accountSaved(){
  const box = $('[data-account-saved]');if(!box) return;const list = [...saved].reverse().map(id => byId.get(id)).filter(Boolean).slice(0, 6);
@@ -136,7 +136,7 @@ if(page === 'home'){
  const show = (cat, motion) => {
   const list = pick(cat), total = cat === 'All' ? recipes.length : recipes.filter(r => r.cat === cat).length;box.innerHTML = list.map(card).join('');
   plates.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === cat)));
-  $('#result-heading').innerHTML = cat === 'All' ? L('Our picks', 'বাছাই করা') : catL(cat);
+  $('#result-heading').innerHTML = cat === 'All' ? L('Our Picks', 'বাছাই করা') : catL(cat);
   const link = $('#archive-link');link.href = '/recipes/' + (cat === 'All' ? '' : '?category=' + encodeURIComponent(cat));
   $('[data-archive-label]', link).innerHTML = cat === 'All' ? L(`All ${total} recipes`, `সব ${bnum(total)}টি রেসিপি`) : L(`All ${total} ${E(LABELS[cat][0].toLowerCase())}`, `সব ${bnum(total)}টি ${LABELS[cat][1]}`);
   $('#result-status').textContent = T(`Showing ${list.length} of ${total}.`, `${bnum(total)}টির মধ্যে ${bnum(list.length)}টি দেখানো হচ্ছে।`);if(motion) popIn(box);sync();
@@ -237,7 +237,7 @@ if(page === 'recipes'){
  $('#library-clear').hidden = !q && cat === 'All';
  $('#library-status').textContent = head.textContent;
  box.innerHTML = hits.length ? hits.slice((pg - 1) * PER, pg * PER).map(card).join('')
-  : `<div class="empty-state"><h2>${L(`Nothing in the pot for <em>“${E(q)}”</em>`, `<em>“${E(q)}”</em> দিয়ে হাঁড়িতে কিছু নেই`)}</h2><p>${L('Try one ingredient, a shorter name, or another spelling (bhorta or vorta, daal or dal).', 'একটা উপকরণ, ছোট নাম বা অন্য বানান দিয়ে চেষ্টা করুন (ভর্তা বা bhorta, ডাল বা daal)।')}</p><a class="btn btn-outline" href="/recipes/">${L('See all recipes', 'সব রেসিপি দেখুন')}</a></div>`;
+  : `<div class="empty-state"><h2>${L(`Nothing in the Pot for <em>“${E(q)}”</em>`, `<em>“${E(q)}”</em> দিয়ে হাঁড়িতে কিছু নেই`)}</h2><p>${L('Try one ingredient, a shorter name, or another spelling (bhorta or vorta, daal or dal).', 'একটা উপকরণ, ছোট নাম বা অন্য বানান দিয়ে চেষ্টা করুন (ভর্তা বা bhorta, ডাল বা daal)।')}</p><a class="btn btn-outline" href="/recipes/">${L('See all recipes', 'সব রেসিপি দেখুন')}</a></div>`;
  if(params.has('page') || q) popIn(box);
  const link = k => {const p = new URLSearchParams(params);k > 1 ? p.set('page', k) : p.delete('page');return '/recipes/' + (p.toString() ? '?' + p : '');};
  if(pages > 1){
@@ -335,7 +335,7 @@ if(cf){
  cf.addEventListener('submit', async e => {
   e.preventDefault();fb.hidden = true;let first;fields.forEach(el => {const m = check(el);mark(el, m);if(m && !first) first = el;});if(first) return first.focus();
   btn.setAttribute('aria-busy', 'true');lab.innerHTML = L('Sending…', 'পাঠানো হচ্ছে…');
-  try{await api('contact', Object.fromEntries(new FormData(cf)));cf.innerHTML = `<div class="empty-state" style="border-style:solid" tabindex="-1"><h2>${L('Message <em>sent</em>', 'বার্তা <em>পাঠানো হয়েছে</em>')}</h2><p>${L('Thanks for writing. We read every message and reply by email when we can.', 'লেখার জন্য ধন্যবাদ। প্রতিটি বার্তা আমরা পড়ি, সম্ভব হলে ইমেইলে উত্তর দিই।')}</p><a class="btn btn-outline" href="/recipes/">${L('Back to cooking', 'রান্নায় ফিরুন')}</a></div>`;$('.empty-state', cf).focus();}
+  try{await api('contact', Object.fromEntries(new FormData(cf)));cf.innerHTML = `<div class="empty-state" style="border-style:solid" tabindex="-1"><h2>${L('Message <em>Sent</em>', 'বার্তা <em>পাঠানো হয়েছে</em>')}</h2><p>${L('Thanks for writing. We read every message and reply by email when we can.', 'লেখার জন্য ধন্যবাদ। প্রতিটি বার্তা আমরা পড়ি, সম্ভব হলে ইমেইলে উত্তর দিই।')}</p><a class="btn btn-outline" href="/recipes/">${L('Back to cooking', 'রান্নায় ফিরুন')}</a></div>`;$('.empty-state', cf).focus();}
   catch(err){fb.textContent = err.message;fb.hidden = false;fb.focus();}
   finally{btn.removeAttribute('aria-busy');if(lab.isConnected) lab.innerHTML = idle;}
  });

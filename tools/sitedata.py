@@ -16,6 +16,8 @@ CATEGORIES = [  # (key, label, icon)
     ('Meat', 'Beef & mutton', 'pot'), ('Dal & Vegetables', 'Dal & vegetables', 'dal'), ('Eggs', 'Eggs', 'egg'),
     ('Snacks', 'Snacks & street food', 'snack'), ('Bread', 'Breads', 'bread'), ('Sweets', 'Sweets & drinks', 'sweet'),
 ]
+from titlecase import titlecase
+CATEGORIES = [(k, titlecase(v), i) for k, v, i in CATEGORIES]
 LABEL = {k: v for k, v, _ in CATEGORIES}
 
 RULES = [  # first match wins; checked against the title, then the ingredient list
@@ -139,7 +141,7 @@ def load():
     for x in out:
         x['bt'] = bt.get(x['id']) or x['bn'] or x['title']
         x['title'] = re.sub(r'\s+', ' ', re.sub(r'\s*[\u0980-\u09ff][\u0980-\u09ff\s]*', ' ', x['title'])).replace(' / /', ' /').strip(' /|-')
-        x['title'] = sentence(x['title'])
+        x['title'] = titlecase(sentence(re.sub(r'(\d)\s+-\s+(?=[A-Za-z])', r'\1-', x['title'])))
         x['terms'] = terms(x['title'], x['d'].get('ingredients', [])) + ' ' + x['bt']
         y = x['d'].get('yield', '')
         x['yield'] = ', '.join(y) if isinstance(y, list) else (y or '')

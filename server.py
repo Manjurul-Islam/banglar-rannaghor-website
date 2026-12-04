@@ -292,7 +292,7 @@ class Handler(BaseHTTPRequestHandler):
                     query = self.path.partition('?')[2]
                     return self.send_body(301,b'', 'text/plain', [('Location','/'+quote(path)+'/'+('?' + query if query else ''))])
                 file = file/'index.html'
-            allowed = (file.name in ('index.html','404.html') or len(parts)==1 and file.suffix in ('.css','.js') or
+            allowed = (file.name in ('index.html','404.html','favicon.ico','site.webmanifest') or len(parts)==1 and file.suffix in ('.css','.js') or
                        parts and parts[0]=='assets' and file.suffix in ('.txt','.webp','.woff2','.svg','.png','.jpg','.ico'))
             if allowed and file.resolve() == file and file.is_file():
                 return self.send_body(200, file.read_bytes(), mimetypes.guess_type(file.name)[0] or 'application/octet-stream')
