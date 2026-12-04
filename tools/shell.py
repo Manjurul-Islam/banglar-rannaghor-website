@@ -3,7 +3,7 @@
 from html import escape as E
 from i18n import L, A
 
-V = '16'
+V = '17'
 YOUTUBE = 'https://www.youtube.com/channel/UCcf99XTO-KPPAGs03HcNXdA'
 INSTAGRAM = 'https://www.instagram.com/banglarrannaghor/'
 
@@ -53,8 +53,7 @@ _I = {
 }
 ICONS = ('<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0"><defs>'
          + ''.join(f'<symbol id="i-{k}" viewBox="0 0 24 24">{v}</symbol>' for k, v in _I.items())
-         + '<symbol id="i-brand" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="currentColor"/><circle cx="24" cy="24" r="16.5" fill="none" stroke="#fff3df" stroke-width="1.6" stroke-dasharray="2 3.2"/>'
-           '<path d="M13 24h22m-20 2c2 6 5 8 9 8s7-2 9-8m-13 11h8m-5-16c-4-3 3-5 1-9m5 9c-3-2 3-3 2-6" fill="none" stroke="#fff3df" stroke-width="2" stroke-linecap="round"/></symbol>'
+         + '<symbol id="i-brand" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="currentColor"/><g style="fill:var(--brand-fg,#fff3df)"><path fill-rule="evenodd" transform="translate(21.00 28.27) scale(0.11508) translate(-157 -136)" d="M352.5 529.5C392.4 521.9 423.8 497.4 442.5 459.5C449.5 445.1 453.9 432.2 456.7 417.9C458.2 410.3 458.5 403.5 458.5 382.0C458.4 358.3 458.2 354.4 456.1 345.0C446.7 301.4 422.9 267.3 388.8 248.6C356.8 231.0 311.1 228.6 281.5 243.1C271.2 248.1 258.4 257.8 249.2 267.4L242.0 275.0L242.0 206.7C242.0 154.9 241.7 138.1 240.8 137.2C239.1 135.5 159.9 135.5 158.2 137.2C156.5 138.9 156.5 524.1 158.2 525.8C159.9 527.5 239.1 527.5 240.8 525.8C241.6 525.0 242.0 519.8 242.0 508.9L242.0 493.2L247.8 498.7C268.0 517.9 288.0 527.9 312.0 530.9C321.9 532.2 342.5 531.5 352.5 529.5ZM569.8 525.7C570.5 524.9 571.0 503.6 571.3 461.5C571.7 392.6 571.8 390.9 577.9 372.6C588.1 342.1 613.0 324.0 647.0 322.3C653.3 322.0 659.3 321.3 660.3 320.8C661.9 320.0 662.0 317.1 661.8 276.7L661.5 233.5L649.5 233.7C635.1 234.0 625.0 236.3 613.5 241.9C600.1 248.6 586.4 262.2 576.8 278.4L571.5 287.3L571.0 263.4L570.5 239.5L529.0 239.5L487.5 239.5L487.2 381.0C487.1 458.8 487.2 523.5 487.5 524.8L488.0 527.0L528.4 527.0C559.8 527.0 569.0 526.7 569.8 525.7ZM291.7 457.5C268.9 451.8 249.9 430.9 243.3 404.4C242.1 399.4 241.6 393.4 241.6 382.5C241.6 364.5 242.9 358.1 250.2 343.2C254.3 334.5 256.4 331.5 262.8 325.1C276.7 311.0 291.5 305.3 311.0 306.3C340.8 307.8 363.4 327.5 372.1 359.5C375.0 370.1 375.3 393.8 372.7 404.4C366.7 428.7 349.7 448.6 328.8 456.0C320.6 458.9 300.5 459.7 291.7 457.5Z"/></g></symbol>'
          + '</defs></svg>')
 
 LOADER = ('<div id="site-loader" aria-hidden="true"><div class="gamcha"></div><div class="loader-art">'
@@ -70,8 +69,8 @@ LOADER = ('<div id="site-loader" aria-hidden="true"><div class="gamcha"></div><d
           '<span class="loader-bar"><i></i></span></div><div class="gamcha"></div></div>')
 
 NAV = [('/recipes/', 'Recipes', 'রেসিপি', 'rice', ('recipes', 'recipe')),
-       ('/bangladeshi-kitchen/', 'Bangladeshi Kitchen', 'বাংলার রান্না', 'pot', ('heritage',)),
-       ('/kitchen-guides/', 'Kitchen Guides', 'রান্নার গাইড', 'book', ('guides', 'guide')),
+       ('/bangladeshi-kitchen/', 'Bangladeshi kitchen', 'বাংলার রান্না', 'pot', ('heritage',)),
+       ('/kitchen-guides/', 'Kitchen guides', 'রান্নার গাইড', 'book', ('guides', 'guide')),
        ('/membership/', 'Membership', 'মেম্বারশিপ', 'star', ('membership',))]
 
 
@@ -102,7 +101,7 @@ def head(title, description, page, title_bn=''):
 <meta name="br-title-bn" content="{E(full_bn)}">
 <meta name="description" content="{E(description)}">
 <meta name="theme-color" content="#fff3df">
-<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css?v={V}">
 <script src="/loader.js?v={V}"></script>

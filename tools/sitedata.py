@@ -12,9 +12,9 @@ def _js(path):
 
 
 CATEGORIES = [  # (key, label, icon)
-    ('Rice', 'Rice & Biryani', 'rice'), ('Fish', 'Fish & Seafood', 'fish'), ('Chicken', 'Chicken', 'chicken'),
-    ('Meat', 'Beef & Mutton', 'pot'), ('Dal & Vegetables', 'Dal & Vegetables', 'dal'), ('Eggs', 'Eggs', 'egg'),
-    ('Snacks', 'Snacks & Street Food', 'snack'), ('Bread', 'Breads', 'bread'), ('Sweets', 'Sweets & Drinks', 'sweet'),
+    ('Rice', 'Rice & biryani', 'rice'), ('Fish', 'Fish & seafood', 'fish'), ('Chicken', 'Chicken', 'chicken'),
+    ('Meat', 'Beef & mutton', 'pot'), ('Dal & Vegetables', 'Dal & vegetables', 'dal'), ('Eggs', 'Eggs', 'egg'),
+    ('Snacks', 'Snacks & street food', 'snack'), ('Bread', 'Breads', 'bread'), ('Sweets', 'Sweets & drinks', 'sweet'),
 ]
 LABEL = {k: v for k, v, _ in CATEGORIES}
 
@@ -55,6 +55,46 @@ def terms(title, ingredients):
         if w not in STOP and w not in words:
             words.append(w)
     return ' '.join(words[:36])
+
+
+KEEP_CAPS = {w.lower(): w for w in """Bangladeshi Bengali Bengal Bangla Thai Hyderabadi Dhaka Dhakar Chinese Mughlai Mughal Pakistani Afghani Afghanistan
+ Kolkata Sylheti Sylhet Asian Indian Delhi Karachi Turkish Umm Ali Amritsari Italian Bombay Greek Mexican Lahori Nando's Dubai
+ Saoji Punjabi Hakka Changezi Nawabi Nizami Ramadan Eid Korean Mamar Dak Bungalow's Kabuli Sunday Manchurian Chittagong Chattogram
+ Barishal Rajshahi Khulna Noakhali Old Puran South North East Persian Arabian Arabic Lebanese Moroccan Kashmiri Goan Japanese Korean
+ Vietnamese Malaysian Indonesian French Spanish Hawaiian American British Iftar""".split()}
+CONTEXT = {'old': 'dhaka', 'puran': 'dhakar', 'south': 'asian', 'north': 'indian', 'east': None}
+
+
+def sentence(title):
+    """Sentence case for titles: first word (and the first word after a colon or dash) capitalised,
+    proper nouns, cuisines, festivals and acronyms kept, everything else lower case."""
+    t = re.sub(r'\s+I\s+', ' · ', title)
+    tokens = re.split(r"(\s+|[:–—]\s*|\s-\s|\(|\)|/|·)", t)
+    out, start = [], True
+    words = [x for x in tokens]
+    for i, tok in enumerate(words):
+        if not tok or not re.search(r'[A-Za-z]', tok):
+            out.append(tok)
+            if tok and (re.search(r'[:–—·]', tok) or tok.strip() == '-'):
+                start = True
+            continue
+        parts = tok.split('-')
+        fixed = []
+        for k, w in enumerate(parts):
+            core = re.sub(r"[^A-Za-z'’]", '', w)
+            low = core.lower().replace('’', "'")
+            nxt = next((re.sub(r"[^A-Za-z']", '', x).lower() for x in words[i + 1:] if re.search(r'[A-Za-z]', x)), '')
+            if core.isupper() and len(core) > 1:
+                fixed.append(w)                                   # BBQ, BTS
+            elif low in KEEP_CAPS and (low not in CONTEXT or CONTEXT[low] is None and k == 0 or CONTEXT.get(low) == nxt):
+                fixed.append(w[:1].upper() + w[1:])
+            elif start and k == 0:
+                fixed.append(w[:1].upper() + w[1:].lower())
+            else:
+                fixed.append(w.lower())
+        out.append('-'.join(fixed))
+        start = False
+    return re.sub(r'\s+([,!?.)])', r'\1', ''.join(out)).replace(' :', ':').strip()
 
 
 def clean_title(t):
@@ -99,6 +139,7 @@ def load():
     for x in out:
         x['bt'] = bt.get(x['id']) or x['bn'] or x['title']
         x['title'] = re.sub(r'\s+', ' ', re.sub(r'\s*[\u0980-\u09ff][\u0980-\u09ff\s]*', ' ', x['title'])).replace(' / /', ' /').strip(' /|-')
+        x['title'] = sentence(x['title'])
         x['terms'] = terms(x['title'], x['d'].get('ingredients', [])) + ' ' + x['bt']
         y = x['d'].get('yield', '')
         x['yield'] = ', '.join(y) if isinstance(y, list) else (y or '')

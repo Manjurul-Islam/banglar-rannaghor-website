@@ -16,6 +16,9 @@ CAT_ICON = {k: i for k, _, i in CATEGORIES}
 COUNT = len(RECIPES)
 PAGES = []
 YT = json.loads((P / 'tools' / 'data' / 'youtube.json').read_text(encoding='utf-8'))
+from sitedata import sentence as _sentence
+for _v in YT['videos']:
+    _v['title'] = _sentence(_v['title'])
 
 
 def views(n):
@@ -168,9 +171,9 @@ def handi_markup():
 # ------------------------------------------------------------------ home
 def home():
     hero = BY_SLUG['mishti-doi-recipe-the-perfect-bengali-sweet-yogurt']
-    slides = [(hero, ('Sweet yogurt set in a clay pot', 'মাটির হাঁড়িতে জমানো মিষ্টি দই'), 'Mishti doi setting in a terracotta pot, lid lifted', ('Mishti Doi', 'মিষ্টি দই'))] + HERO_SLIDES()
-    dishes = [('Bhaat', 'ভাত'), ('Bhorta', 'ভর্তা'), ('Dal', 'ডাল'), ('Doi Mach', 'দই মাছ'), ('Mishti Doi', 'মিষ্টি দই'), ('Sylheti Akhni', 'সিলেটি আখনি'),
-              ('Pitha', 'পিঠা'), ('Khichuri', 'খিচুড়ি'), ('Haleem', 'হালিম'), ('Puran Dhakar Tehari', 'পুরান ঢাকার তেহারি'), ('Shaak', 'শাক'), ('Ilish', 'ইলিশ')]
+    slides = [(hero, ('Sweet yogurt set in a clay pot', 'মাটির হাঁড়িতে জমানো মিষ্টি দই'), 'Mishti doi setting in a terracotta pot, lid lifted', ('Mishti doi', 'মিষ্টি দই'))] + HERO_SLIDES()
+    dishes = [('Bhaat', 'ভাত'), ('Bhorta', 'ভর্তা'), ('Dal', 'ডাল'), ('Doi mach', 'দই মাছ'), ('Mishti doi', 'মিষ্টি দই'), ('Sylheti akhni', 'সিলেটি আখনি'),
+              ('Pitha', 'পিঠা'), ('Khichuri', 'খিচুড়ি'), ('Haleem', 'হালিম'), ('Puran Dhakar tehari', 'পুরান ঢাকার তেহারি'), ('Shaak', 'শাক'), ('Ilish', 'ইলিশ')]
     items = ''.join(f'<li>{L(en, bn)}{icon("chili")}</li>' for en, bn in dishes)
     counts = {k: sum(1 for r in RECIPES if r['cat'] == k) for k, *_ in CATEGORIES}
     tints = ['var(--doi)', 'var(--sky)', 'var(--leaf-2)', 'var(--clay)', '#f6dc8f']
@@ -180,7 +183,7 @@ def home():
         return (f'<button type="button" class="plate" data-cat="{E(key)}" aria-pressed="{"true" if on else "false"}">'
                 f'<span class="plate-art"><span class="plate-disc" style="--tint:{tint}">{icon(ic, "dish")}</span><span class="plate-check">{icon("check")}</span></span>'
                 f'<span class="plate-name" title="{full}">{L(en, bn)}</span><span class="plate-count">{L(f"{n} recipes", f"{num(n)}টি রেসিপি")}</span></button>')
-    short = {'Rice': ('Rice', 'ভাত'), 'Fish': ('Fish', 'মাছ'), 'Chicken': ('Chicken', 'মুরগি'), 'Meat': ('Meat', 'মাংস'), 'Dal & Vegetables': ('Dal &amp; Veg', 'ডাল-সবজি'),
+    short = {'Rice': ('Rice', 'ভাত'), 'Fish': ('Fish', 'মাছ'), 'Chicken': ('Chicken', 'মুরগি'), 'Meat': ('Meat', 'মাংস'), 'Dal & Vegetables': ('Dal &amp; veg', 'ডাল-সবজি'),
              'Eggs': ('Eggs', 'ডিম'), 'Snacks': ('Snacks', 'নাশতা'), 'Bread': ('Breads', 'রুটি'), 'Sweets': ('Sweets', 'মিষ্টি')}
     plates = plate('All', 'Our picks', 'বাছাই', 'serves', 'var(--sun)', COUNT, True)
     plates += ''.join(plate(k, *short[k], ic, tints[i % 5], counts[k]) for i, (k, lbl, ic) in enumerate(CATEGORIES))
@@ -259,7 +262,7 @@ def home():
   <div class="actions"><a class="btn btn-light" href="/membership/">{L('Compare plans', 'প্ল্যান দেখুন')}{icon('arrow')}</a><a class="link-arrow link-light" href="/signup/" data-signup-link>{L('Or make a free account', 'অথবা ফ্রি অ্যাকাউন্ট খুলুন')}{icon('arrow')}</a></div></div>
  {tickets(link=True)}
 </div></section>'''
-    write('index.html', 'home', 'Bangladeshi Recipes for Home Cooks', 'বাংলাদেশি ঘরোয়া রেসিপি', f'{COUNT} Bangladeshi home recipes, kitchen guides and a family test kitchen. Search by dish or ingredient.', body)
+    write('index.html', 'home', 'Bangladeshi recipes for home cooks', 'বাংলাদেশি ঘরোয়া রেসিপি', f'{COUNT} Bangladeshi home recipes, kitchen guides and a family test kitchen. Search by dish or ingredient.', body)
 
 
 def tl_plain(r):
@@ -271,8 +274,8 @@ def HERO_SLIDES():
             ('daab-chingri', ('Prawns cooked inside a green coconut', 'ডাবের ভেতরে রাঁধা চিংড়ি')),
             ('authentic-puran-dhakar-special-tehari-recipe-banglar-rannaghor', ('Old Dhaka’s mustard-oil tehari', 'সরিষার তেলে পুরান ঢাকার তেহারি')),
             ('the-best-crispy-onion-piyaju-recipe', ('Crispy lentil fritters for iftar', 'ইফতারের মুচমুচে পেঁয়াজু'))]
-    names = {'sylheti-akhni': ('Sylheti Akhni', 'সিলেটি আখনি'), 'daab-chingri': ('Daab Chingri', 'ডাব চিংড়ি'),
-             'authentic-puran-dhakar-special-tehari-recipe-banglar-rannaghor': ('Puran Dhakar Tehari', 'পুরান ঢাকার তেহারি'), 'the-best-crispy-onion-piyaju-recipe': ('Piyaju', 'পেঁয়াজু')}
+    names = {'sylheti-akhni': ('Sylheti akhni', 'সিলেটি আখনি'), 'daab-chingri': ('Daab chingri', 'ডাব চিংড়ি'),
+             'authentic-puran-dhakar-special-tehari-recipe-banglar-rannaghor': ('Puran Dhakar tehari', 'পুরান ঢাকার তেহারি'), 'the-best-crispy-onion-piyaju-recipe': ('Piyaju', 'পেঁয়াজু')}
     return [(BY_SLUG[s], meta, BY_SLUG[s]['title'], names[s]) for s, meta in want if s in BY_SLUG and BY_SLUG[s]['img']]
 
 
@@ -307,7 +310,7 @@ def recipes_index():
  <div id="library-grid" class="recipe-grid">{first}</div>
  <nav id="library-pages" class="pagination" {A('aria-label', 'Pages', 'পাতা')}></nav>
 </div></section>'''
-    write('recipes/index.html', 'recipes', 'All Recipes', 'সব রেসিপি', f'Search {COUNT} Bangladeshi home recipes by dish, ingredient or category.', body)
+    write('recipes/index.html', 'recipes', 'All recipes', 'সব রেসিপি', f'Search {COUNT} Bangladeshi home recipes by dish, ingredient or category.', body)
 
 
 # ------------------------------------------------------------------ recipe detail
@@ -378,14 +381,14 @@ def heritage():
     order = [(('Something bitter or a bhorta', 'তেতো কিছু বা ভর্তা'), ('to wake the plate up', 'দিয়ে শুরু')), (('Dal and vegetables', 'ডাল আর সবজি'), ('the everyday heart of the meal', 'রোজকার খাবারের প্রাণ')), (('Fish or meat', 'মাছ বা মাংস'), ('to finish, with more rice', 'শেষে, আরেকটু ভাতের সাথে'))]
     order_html = ''.join(f'<li><span class="meal-no">{L(str(i), num(i))}</span><span><strong>{L(*a)}</strong> {L(*b)}</span></li>' for i, (a, b) in enumerate(order, 1))
     body = page_hero('The <em>Bangladeshi</em> kitchen', '<em>বাংলার</em> রান্নাঘর', 'Rice at the centre, rivers on every side, and a dish for every district. Here’s how we eat, and where to start cooking.', 'মাঝখানে ভাত, চারপাশে নদী, আর প্রতিটি জেলার নিজের পদ। আমরা কীভাবে খাই আর কোথা থেকে রান্না শুরু করবেন, এখানে।',
-                     [(None, 'Bangladeshi Kitchen', 'বাংলার রান্না')], ('Food & heritage', 'খাবার ও ঐতিহ্য'), ('pot', '64 districts', '৬৪ জেলা')) + f'''
+                     [(None, 'Bangladeshi kitchen', 'বাংলার রান্না')], ('Food & heritage', 'খাবার ও ঐতিহ্য'), ('pot', '64 districts', '৬৪ জেলা')) + f'''
 <section class="section"><div class="wrap split">
  <figure class="split-figure"><div class="arch arch-photo"><img src="/assets/table.webp" alt="A home meal tray with rice, bhorta and curries" width="1080" height="1080"></div>{sticker('rice', 'Bhaat<br>first', 'আগে<br>ভাত', 'st-table')}</figure>
  <div class="split-copy prose"><p class="eyebrow">{L('How we eat', 'আমরা যেভাবে খাই')}</p><h2>{L('Around the <em>rice table</em>', '<em>ভাতের টেবিল</em> ঘিরে')}</h2>{meal}<ol class="meal-order">{order_html}</ol></div>
 </div></section>
 <section class="section band band-paper2 scallop"><div class="wrap"><div class="section-head"><h2>{L('A taste of <em>every region</em>', '<em>প্রতিটি অঞ্চলের</em> স্বাদ')}</h2><p>{L('A few places to start. Each one could fill a cookbook.', 'শুরু করার কয়েকটি জায়গা। প্রতিটি নিয়েই একটা রান্নার বই হয়ে যায়।')}</p></div><div class="regions">{reg}</div></div></section>
 <section class="section"><div class="wrap"><div class="section-head"><h2>{L('Where to <em>start</em>', 'কোথা থেকে <em>শুরু</em>')}</h2><a class="link-arrow" href="/recipes/">{L('All recipes', 'সব রেসিপি')}{icon('arrow')}</a></div><div class="recipe-grid">{''.join(card(r) for r in starters)}</div></div></section>'''
-    write('bangladeshi-kitchen/index.html', 'heritage', 'The Bangladeshi Kitchen', 'বাংলার রান্নাঘর', 'How a Bangladeshi meal comes together, regional dishes worth knowing, and where to start cooking.', body)
+    write('bangladeshi-kitchen/index.html', 'heritage', 'The Bangladeshi kitchen', 'বাংলার রান্নাঘর', 'How a Bangladeshi meal comes together, regional dishes worth knowing, and where to start cooking.', body)
 
 
 GUIDE_META = [('spices', 'spice-glossary', ('Spice <em>glossary</em>', 'মসলার <em>তালিকা</em>'), ('Spice glossary', 'মসলার তালিকা'), ('Pantry', 'ভাঁড়ার'), ('The masala box in Bangla and English, so a recipe never stops you at the shop.', 'বাংলা আর ইংরেজিতে মসলার বাক্স, যাতে দোকানে গিয়ে আটকে না যান।'), 'chili', 'nb-sun'),
@@ -395,8 +398,8 @@ GUIDE_META = [('spices', 'spice-glossary', ('Spice <em>glossary</em>', 'মস�
 
 def guides():
     cards = ''.join(f'<a class="index-card {c}" href="/kitchen-guides/{k}/"><span class="card-tab">{L(*tab)}</span><span class="index-icon">{icon(ic)}</span><strong>{L(*plain)}</strong><span class="index-copy">{L(*lede)}</span><span class="round-go">{icon("arrow")}</span></a>' for k, _, _, plain, tab, lede, ic, c in GUIDE_META)
-    write('kitchen-guides/index.html', 'guides', 'Kitchen Guides', 'রান্নার গাইড', 'Spice glossary, kitchen tips and a weekly Bangladeshi meal plan.',
-          page_hero('Kitchen <em>guides</em>', 'রান্নার <em>গাইড</em>', 'Short, practical pages to keep open while you cook.', 'রান্নার সময় খুলে রাখার মতো ছোট, কাজের পাতা।', [(None, 'Kitchen Guides', 'রান্নার গাইড')], ('Learn', 'শিখুন'), ('book', '3 guides', '৩টি গাইড'))
+    write('kitchen-guides/index.html', 'guides', 'Kitchen guides', 'রান্নার গাইড', 'Spice glossary, kitchen tips and a weekly Bangladeshi meal plan.',
+          page_hero('Kitchen <em>guides</em>', 'রান্নার <em>গাইড</em>', 'Short, practical pages to keep open while you cook.', 'রান্নার সময় খুলে রাখার মতো ছোট, কাজের পাতা।', [(None, 'Kitchen guides', 'রান্নার গাইড')], ('Learn', 'শিখুন'), ('book', '3 guides', '৩টি গাইড'))
           + f'<section class="section section-tight"><div class="wrap"><div class="notebook notebook-3">{cards}</div></div></section>')
     for k, src, title, plain, tab, lede, ic, c in GUIDE_META:
         secs = GUIDES[src]['sections']; toc_items = []
@@ -420,7 +423,7 @@ def guides():
                 blocks += f'<section class="guide-sec tip" id="{sid}"><span class="tip-no" aria-hidden="true">{L(str(i), num(i))}</span><div><h2>{L(E(s["heading"]), hb)}</h2><p>{L(" ".join(E(tidy(p)) for p in s["paragraphs"]), pb)}</p></div></section>'
         toc = f'<nav class="toc" {A("aria-label", "On this page", "এই পাতায়")}><p class="eyebrow">{L("On this page", "এই পাতায়")}</p>' + ''.join(f'<a href="#{i}">{L(E(en), bn)}</a>' for i, en, bn in toc_items) + '</nav>'
         others = ''.join(f'<a class="mini-link" href="/kitchen-guides/{k2}/">{icon(ic2)}{L(*p2)}{icon("arrow")}</a>' for k2, _, _, p2, _, _, ic2, _ in GUIDE_META if k2 != k)
-        body = page_hero(*title, *lede, [('/kitchen-guides/', 'Kitchen Guides', 'রান্নার গাইড'), (None, *plain)], tab, (ic, 'Keep it open<br>while cooking', 'রান্নার সময়<br>খুলে রাখুন')) + \
+        body = page_hero(*title, *lede, [('/kitchen-guides/', 'Kitchen guides', 'রান্নার গাইড'), (None, *plain)], tab, (ic, 'Keep it open<br>while cooking', 'রান্নার সময়<br>খুলে রাখুন')) + \
             f'<section class="section section-tight"><div class="wrap guide-layout"><aside class="guide-side">{toc}<div class="side-more"><p class="eyebrow">{L("More guides", "আরও গাইড")}</p>{others}</div></aside><div class="guide-main">{blocks}</div></div></section>'
         write(f'kitchen-guides/{k}/index.html', 'guide', plain[0], plain[1], lede[0], body)
 
@@ -446,7 +449,7 @@ def about():
 <section class="section band band-sun scallop"><div class="wrap"><div class="section-head"><h2>{L('How we <em>test</em>', 'আমরা যেভাবে <em>পরীক্ষা</em> করি')}</h2><p>{L('If it isn’t good enough for our own table, it isn’t good enough for yours.', 'যা আমাদের নিজেদের টেবিলের যোগ্য নয়, তা আপনার টেবিলেরও নয়।')}</p></div>
  <ol class="promise">{pr}</ol></div></section>
 <section class="section"><div class="wrap"><div class="section-head"><h2>{L('Cook with <em>us</em>', 'আমাদের সাথে <em>রাঁধুন</em>')}</h2><a class="link-arrow" href="{YOUTUBE}" rel="noopener">{icon('youtube')}{L('Watch on YouTube', 'ইউটিউবে দেখুন')}{icon('arrow')}</a></div><div class="recipe-grid">{''.join(card(r) for r in picks)}</div></div></section>'''
-    write('about/index.html', 'about', 'About Us', 'আমাদের কথা', 'Banglar Rannaghor is a family kitchen sharing tested Bangladeshi home recipes since 2016.', body)
+    write('about/index.html', 'about', 'About us', 'আমাদের কথা', 'Banglar Rannaghor is a family kitchen sharing tested Bangladeshi home recipes since 2016.', body)
 
 
 def membership():
@@ -536,12 +539,12 @@ def accounts():
         body = (f'<section class="auth-page"><div class="wrap auth-grid"><div class="auth-card">{gamcha("gamcha-card")}<p class="eyebrow">{L(*(("Free recipe account", "ফ্রি রেসিপি অ্যাকাউন্ট") if signup else ("Log in", "লগ ইন")))}</p><h1>{L(*title)}</h1>'
                 f'<p class="au-intro">{L(*intro)}</p>{perks if signup else ""}{form(route, inputs, *(("Create account", "অ্যাকাউন্ট খুলুন") if signup else ("Log in", "লগ ইন")), icon)}{extra}<p class="au-switch">{switch}</p></div>'
                 f'{aside(r, ("rice", "Bhaat<br>&amp; love", "ভাত<br>ও ভালোবাসা") if signup else ("dal", "Dal<br>tonight?", "আজ রাতে<br>ডাল?"))}</div></section>')
-        write(f'{route}/index.html', route, 'Sign Up' if signup else 'Log In', 'সাইন আপ' if signup else 'লগ ইন', 'Create a free Banglar Rannaghor recipe account.' if signup else 'Log in to your Banglar Rannaghor account.', body)
+        write(f'{route}/index.html', route, 'Sign up' if signup else 'Log in', 'সাইন আপ' if signup else 'লগ ইন', 'Create a free Banglar Rannaghor recipe account.' if signup else 'Log in to your Banglar Rannaghor account.', body)
     rec_inputs = email + field('code', 'Recovery code', 'রিকভারি কোড', 'text', 'off') + field('newPassword', 'New password', 'নতুন পাসওয়ার্ড', 'password', 'new-password', new=True)
     body = (f'<section class="auth-page"><div class="wrap auth-grid auth-single"><div class="auth-card">{gamcha("gamcha-card")}<p class="eyebrow">{L("Account recovery", "অ্যাকাউন্ট পুনরুদ্ধার")}</p><h1>{L("Reset your <em>password</em>", "<em>পাসওয়ার্ড</em> রিসেট করুন")}</h1>'
             f'<p class="au-intro">{L("Use the recovery code you saved when you made your account.", "অ্যাকাউন্ট খোলার সময় যে রিকভারি কোড রেখেছিলেন, সেটি দিন।")}</p>{form("recover", rec_inputs, "Reset password", "পাসওয়ার্ড রিসেট করুন", icon)}{receipt}'
             f'<p class="au-switch"><a href="/login/" data-auth-switch>{L("Back to log in", "লগ ইনে ফিরুন")}</a> · {L("Lost your code?", "কোড হারিয়েছেন?")} <a href="/contact/">{L("Contact us", "যোগাযোগ করুন")}</a></p></div></div></section>')
-    write('recover/index.html', 'recover', 'Reset Password', 'পাসওয়ার্ড রিসেট', 'Reset your Banglar Rannaghor password with your recovery code.', body)
+    write('recover/index.html', 'recover', 'Reset password', 'পাসওয়ার্ড রিসেট', 'Reset your Banglar Rannaghor password with your recovery code.', body)
     pw = field('currentPassword', 'Current password', 'বর্তমান পাসওয়ার্ড', 'password', 'current-password') + field('newPassword', 'New password', 'নতুন পাসওয়ার্ড', 'password', 'new-password', new=True)
     side = [('overview', 'serves', 'Overview', 'সারসংক্ষেপ'), ('saved', 'save', 'Saved recipes', 'সেভ করা রেসিপি'), ('membership', 'star', 'Membership', 'মেম্বারশিপ'), ('profile', 'user', 'Profile', 'প্রোফাইল'), ('security', 'key', 'Password', 'পাসওয়ার্ড')]
     side_html = ''.join(f'<a href="#acct-{k}">{icon(ic)}{L(en, bn)}</a>' for k, ic, en, bn in side)
@@ -571,16 +574,16 @@ def accounts():
   </div>
  </div>
 </div></section>'''
-    write('account/index.html', 'account', 'My Account', 'আমার অ্যাকাউন্ট', 'Your Banglar Rannaghor account.', body)
+    write('account/index.html', 'account', 'My account', 'আমার অ্যাকাউন্ট', 'Your Banglar Rannaghor account.', body)
 
 
 def saved_and_404():
-    write('saved/index.html', 'saved', 'Saved Recipes', 'সেভ করা রেসিপি', 'Your saved Banglar Rannaghor recipes.',
+    write('saved/index.html', 'saved', 'Saved recipes', 'সেভ করা রেসিপি', 'Your saved Banglar Rannaghor recipes.',
           page_hero('Your recipe <em>box</em>', 'আপনার রেসিপির <em>বাক্স</em>', '', '', [(None, 'Saved', 'সেভ করা')], ('Saved recipes', 'সেভ করা রেসিপি'), ('save', 'Kept<br>for later', 'পরে<br>রাঁধার জন্য'),
                     extra=f'<p class="lede"><span data-save-scope>{L("Saved on this device.", "এই ডিভাইসে সেভ করা।")}</span> <a href="/signup/" data-signup-link class="auth-out">{L("Make a free account", "ফ্রি অ্যাকাউন্ট খুলুন")}</a> <span class="auth-out">{L("to keep them everywhere.", "সব ডিভাইসে রাখতে।")}</span></p>')
           + '<section class="section section-tight"><div class="wrap"><div class="recipe-grid" id="saved-grid"></div></div></section>')
     picks = [r for r in RECIPES if r['featured'] and r['img']][:4]
-    write('404.html', 'error', 'Page Not Found', 'পাতা পাওয়া যায়নি', 'This page could not be found.',
+    write('404.html', 'error', 'Page not found', 'পাতা পাওয়া যায়নি', 'This page could not be found.',
           page_hero('This pot is <em>empty</em>', 'এই হাঁড়ি <em>খালি</em>', 'The page you wanted isn’t here. Try a search, or start with one of these.', 'যে পাতা খুঁজছিলেন সেটি এখানে নেই। সার্চ করুন, অথবা এগুলোর একটা দিয়ে শুরু করুন।', [(None, 'Not found', 'পাওয়া যায়নি')], ('Error 404', 'ত্রুটি ৪০৪'), ('pot', 'Nothing<br>cooking', 'কিছুই<br>রান্না নেই'),
                     extra=f'<form class="search-field search-lg hero-search" action="/recipes/" role="search"><label class="sr-only" for="lost-q">{L("Search recipes", "রেসিপি খুঁজুন")}</label>{icon("search")}<input id="lost-q" type="search" name="q" {A("placeholder", "Dish or ingredient", "খাবার বা উপকরণের নাম")}><button class="btn btn-primary">{L("Search", "খুঁজুন")}</button></form>')
           + f'<section class="section section-tight"><div class="wrap"><div class="recipe-grid">{"".join(card(r) for r in picks)}</div></div></section>')
