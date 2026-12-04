@@ -877,6 +877,7 @@ html[data-lang=bn] .meal-now{text-transform:none;letter-spacing:0}
 }
 @media(max-width:640px){
  body{font-size:16px}
+ .side-more{grid-template-columns:minmax(0,1fr)}
  .yt-copy{display:block}.yt-copy .yt-stats{width:auto;margin-top:var(--s5)}
  .yt-list{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gutter);margin-inline:calc(var(--gutter) * -1);padding:4px var(--gutter) 8px;scrollbar-width:none}.yt-list::-webkit-scrollbar{display:none}
  .yt-list li{flex:0 0 46%;scroll-snap-align:start}

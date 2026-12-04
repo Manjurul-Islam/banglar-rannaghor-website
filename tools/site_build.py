@@ -252,7 +252,7 @@ def home():
 </div></section>
 <section class="section" id="guides" aria-labelledby="guides-title"><div class="wrap">
  <div class="section-head"><h2 id="guides-title">{L('From the <em>kitchen notebook</em>', '<em>রান্নার খাতা</em> থেকে')}</h2><p>{L('Short, practical pages to keep open while you cook.', 'রান্নার সময় খুলে রাখার মতো ছোট, কাজের পাতা।')}</p></div>
- <div class="notebook">{nb}<a class="polaroid" href="/about/"><img src="/assets/family.webp" loading="lazy" width="680" height="850" alt="Fardeen and his mother holding a bowl of food"><span>{L('Meet the cooks', 'রাঁধুনিদের সাথে পরিচয়')}{icon('arrow')}</span></a></div>
+ <div class="notebook">{nb}<a class="polaroid" href="/about/"><img src="/assets/family.webp" loading="lazy" width="680" height="774" alt="Fardeen and his mother holding a bowl of food"><span>{L('Meet the cooks', 'রাঁধুনিদের সাথে পরিচয়')}{icon('arrow')}</span></a></div>
 </div></section>
 <section class="section band band-begun scallop" aria-labelledby="members-title"><div class="wrap split split-even">
  <div class="split-copy"><p class="eyebrow eyebrow-light">{L('Membership', 'মেম্বারশিপ')}</p><h2 id="members-title">{L('Pull up a chair <em>in our kitchen</em>', '<em>আমাদের রান্নাঘরে</em> বসে পড়ুন')}</h2><p>{L('Every recipe here is free. Membership adds full-length cooking videos, test-kitchen notes and a vote on what we cook next.', 'এখানের সব রেসিপি ফ্রি। মেম্বারশিপে থাকছে পুরো রান্নার ভিডিও, টেস্ট-কিচেনের নোট আর পরের রান্না বাছাইয়ে আপনার ভোট।')}</p>
@@ -438,7 +438,7 @@ def about():
     body = page_hero('A family <em>kitchen</em>', 'একটি পারিবারিক <em>রান্নাঘর</em>', 'Banglar Rannaghor started as a family cooking project in 2016. It’s still cooked the same way: at home, a few times over, before anything is shared.', 'বাংলার রান্নাঘর শুরু হয়েছিল ২০১৬ সালে, একটি পারিবারিক রান্নার উদ্যোগ হিসেবে। এখনো একইভাবে রাঁধা হয়: ঘরে, কয়েকবার, তারপর ভাগ করা হয়।',
                      [(None, 'About', 'আমাদের কথা')], ('Our story', 'আমাদের গল্প'), ('heart', 'Since<br>2016', '২০১৬<br>থেকে')) + f'''
 <section class="section section-tight"><div class="wrap split">
- <figure class="split-figure"><div class="polaroid polaroid-lg"><img src="/assets/family.webp" alt="Fardeen and his mother holding a bowl of homemade food" width="680" height="850"><span>{L('Fardeen &amp; Ammu', 'ফারদিন ও আম্মু')}</span></div></figure>
+ <figure class="split-figure"><div class="polaroid polaroid-lg"><img src="/assets/family.webp" alt="Fardeen and his mother holding a bowl of homemade food" width="680" height="774"><span>{L('Fardeen &amp; Ammu', 'ফারদিন ও আম্মু')}</span></div></figure>
  <div class="split-copy prose"><p class="eyebrow">{L('Our story', 'আমাদের গল্প')}</p><h2>{L('The food we <em>grew up on</em>', 'যে খাবারে <em>বড় হয়েছি</em>')}</h2>
   <p>{L('Many of the recipes here are the dishes Fardeen grew up eating, taught by his mother: the dal on a weekday, the akhni when relatives arrive, the mishti doi that took three tries to set.', 'এখানের অনেক রেসিপিই ফারদিনের ছোটবেলার খাবার, মায়ের হাতে শেখা: সপ্তাহের মাঝের ডাল, আত্মীয় এলে আখনি, তিনবারের চেষ্টায় জমা মিষ্টি দই।')}</p>
   <p>{L('We cook Bangladeshi food first, and we cook what our family loves from further away too, from butter chicken to jollof rice.', 'আমরা আগে বাংলাদেশি রান্না করি, আর দূরের যেসব খাবার আমাদের পরিবারের প্রিয়, সেগুলোও: বাটার চিকেন থেকে জলোফ রাইস।')}</p></div>

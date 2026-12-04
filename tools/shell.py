@@ -3,7 +3,7 @@
 from html import escape as E
 from i18n import L, A
 
-V = '19'
+V = '20'
 YOUTUBE = 'https://www.youtube.com/channel/UCcf99XTO-KPPAGs03HcNXdA'
 INSTAGRAM = 'https://www.instagram.com/banglarrannaghor/'
 
