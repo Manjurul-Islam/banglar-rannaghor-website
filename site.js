@@ -273,7 +273,7 @@ const PLAN = {bondhu:['Bondhu', 'বন্ধু'], poribar:['Poribar', 'পর�
 const BN_ERR = window.BR_SERVER_BN || {};
 async function api(path, data){
  const res = await fetch('/api/' + path, data === undefined ? {cache:'no-store'} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
- if(!(res.headers.get('content-type') || '').includes('application/json')) throw new Error(T('Accounts aren’t connected on this preview.', 'এই প্রিভিউতে অ্যাকাউন্ট যুক্ত নেই।'));
+ if(res.status === 404 || !(res.headers.get('content-type') || '').includes('application/json')) throw new Error(T('Accounts aren’t connected on this preview.', 'এই প্রিভিউতে অ্যাকাউন্ট যুক্ত নেই।'));
  const body = await res.json().catch(() => ({}));if(!res.ok){const m = body.error || 'Something went wrong. Please try again.';throw new Error(T(m, BN_ERR[m] || 'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।'));}return body;
 }
 function renderMembership(m){

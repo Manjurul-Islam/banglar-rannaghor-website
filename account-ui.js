@@ -35,7 +35,7 @@
       const options = { credentials: 'same-origin', cache: 'no-store', signal: controller.signal, headers: { Accept: 'application/json' } };
       if (data !== undefined) Object.assign(options, { method: 'POST', body: JSON.stringify(data), headers: { ...options.headers, 'Content-Type': 'application/json' } });
       const response = await fetch(`/api/${action}`, options);
-      if (!(response.headers.get('content-type') || '').includes('application/json')) { const e = new Error('no-api'); e.status = response.status || 503; e.noApi = true; throw e; }
+      if (response.status === 404 || !(response.headers.get('content-type') || '').includes('application/json')) { const e = new Error('no-api'); e.status = response.status || 503; e.noApi = true; throw e; }
       const result = await response.json();
       if (!response.ok || result?.error) {
         const error = new Error(typeof result?.error === 'string' ? tr(result.error) : T('The request could not be completed. Please try again.', 'অনুরোধটি সম্পন্ন হয়নি। আবার চেষ্টা করুন।'));
