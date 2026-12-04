@@ -171,8 +171,42 @@ if(page === 'home'){
    + `<div class="actions"><a class="btn btn-primary" href="${url(r)}">${icon('flame')}${L('Cook this tonight', 'আজ রাতে এটাই')}</a><button type="button" class="tool-btn tool-outline" data-save="${E(r.id)}" aria-pressed="${saved.has(r.id)}">${icon('save')}</button></div></article>`;
   sync();
  };
+ /* the sound of a clay pot breaking, synthesised with Web Audio: no file to load */
+ let actx = null, noiseBuf = null;
+ const audio = () => {
+  try{
+   if(!actx){const C = window.AudioContext || window.webkitAudioContext;if(!C) return null;actx = new C();
+    noiseBuf = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);const d = noiseBuf.getChannelData(0);for(let i = 0;i < d.length;i++) d[i] = Math.random() * 2 - 1;}
+   if(actx.state === 'suspended') actx.resume();return actx;
+  }catch{return null;}
+ };
+ const out = (ac, t, gain) => {const g = ac.createGain();g.gain.setValueAtTime(gain, t);g.connect(ac.destination);return g;};
+ const burst = (ac, t, {dur, freq, q, gain, type = 'bandpass'}) => {   // filtered noise: crunch, grit, ticks
+  const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  src.buffer = noiseBuf;src.playbackRate.value = 0.8 + Math.random() * 0.4;f.type = type;f.frequency.value = freq;f.Q.value = q;
+  g.gain.setValueAtTime(0.0001, t);g.gain.exponentialRampToValueAtTime(gain, t + 0.004);g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f);f.connect(g);g.connect(out(ac, t, 1));src.start(t, Math.random() * 0.5);src.stop(t + dur + 0.05);
+ };
+ const tone = (ac, t, {f0, f1, dur, gain, type = 'sine'}) => {           // pitched body: thud and clinks
+  const o = ac.createOscillator(), g = ac.createGain();o.type = type;
+  o.frequency.setValueAtTime(f0, t);o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0.0001, t);g.gain.exponentialRampToValueAtTime(gain, t + 0.003);g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g);g.connect(out(ac, t, 1));o.start(t);o.stop(t + dur + 0.05);
+ };
+ const crackSound = (delay, ac = audio()) => {
+  if(!ac) return;if(!noiseBuf || noiseBuf.sampleRate !== ac.sampleRate){noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);const d = noiseBuf.getChannelData(0);for(let i = 0;i < d.length;i++) d[i] = Math.random() * 2 - 1;}
+  const t0 = ac.currentTime + 0.02 + delay, s = t0 + (reduce ? 0.05 : 0.47);
+  [0.08, 0.27].forEach((dt, k) => {burst(ac, t0 + dt, {dur:0.06, freq:2400 + k * 600, q:5, gain:0.7});tone(ac, t0 + dt, {f0:1800 + k * 400, f1:1100, dur:0.05, gain:0.12, type:'triangle'});}); // hairline cracks
+  tone(ac, s, {f0:150, f1:52, dur:0.32, gain:0.75});                                                    // clay body thud
+  burst(ac, s, {dur:0.24, freq:900, q:0.9, gain:0.9});                                                  // the break
+  burst(ac, s + 0.01, {dur:0.5, freq:3800, q:0.7, gain:0.28, type:'highpass'});                         // grit and dust
+  for(let i = 0;i < 9;i++){const dt = 0.05 + i * 0.045 + Math.random() * 0.05, fq = 1500 + Math.random() * 2600;   // shards landing
+   tone(ac, s + dt, {f0:fq, f1:fq * 0.82, dur:0.06 + Math.random() * 0.07, gain:0.1 * (1 - i / 11), type:'triangle'});
+   burst(ac, s + dt, {dur:0.04, freq:fq * 1.3, q:5, gain:0.18 * (1 - i / 11)});}
+ };
  const crack = () => {
   if(busy || !withImg.length) return;busy = true;btn.disabled = true;
+  crackSound(broken && !reduce ? 0.52 : 0);
   const pool = withImg.filter(x => (x.m || '').includes(meal));const list = pool.length ? pool : withImg;
   let r;do{r = list[Math.floor(Math.random() * list.length)];}while(list.length > 1 && r === last);last = r;
   const pre = new Image();pre.src = r.img;
