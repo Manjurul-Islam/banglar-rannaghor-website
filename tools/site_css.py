@@ -104,6 +104,7 @@ html[data-lang=bn] .lang-thumb{transform:translateX(100%)}
 .btn[disabled],.btn[aria-busy=true]{opacity:.6;pointer-events:none}
 .tool-btn{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;transition:background .2s,transform .3s var(--pop),color .2s}
 .tool-btn:hover{background:var(--paper-2)}
+.tool-btn .icon{width:24px;height:24px}
 .tool-btn:active{transform:scale(.92)}
 .tool-outline{border:var(--bw) solid var(--ink);width:48px;height:48px}
 .tool-light{border-color:var(--ivory);color:var(--ivory)}.tool-light:hover{background:var(--ivory);color:var(--ink)}
@@ -151,7 +152,7 @@ a.arch-photo:hover img{transform:scale(1.04)}
 .main-nav{position:relative;display:flex;align-items:center;gap:4px;margin-inline:auto}
 .main-nav a{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 13px;font-size:15px;font-weight:600;white-space:nowrap;transition:color .25s}
 .main-nav a:hover{color:var(--ink)}
-.main-nav a .icon{width:18px;height:18px;color:var(--ink);transition:color .25s}
+.main-nav a .icon{width:22px;height:22px;color:var(--ink);transition:color .25s}
 .main-nav a[aria-current=page]{color:var(--chili);font-weight:700}
 .main-nav a[aria-current=page] .icon{color:var(--chili)}
 html:not(.js) .main-nav a[aria-current=page]{background:var(--orange-soft);border-radius:999px}
