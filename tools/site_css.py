@@ -332,7 +332,7 @@ html[data-lang=bn] .hero h1{line-height:1.08}
 .card:nth-child(even):hover .card-img{transform:rotate(1.2deg) translateY(-4px)}
 .card:hover .card-img img{transform:scale(1.05)}
 .card-save{position:absolute;top:calc(var(--bw) + 10px);right:calc(var(--bw) + 10px);z-index:2;display:grid;place-items:center;width:42px;height:42px;border:1.5px solid var(--ink);border-radius:50%;background:var(--ivory);box-shadow:2px 2px 0 var(--ink);transition:transform .35s var(--pop),background .2s,color .2s}
-.card-save .icon{width:18px;height:18px}
+.card-save .icon{width:22px;height:22px;stroke-width:2}
 .card:hover .card-save{transform:translateY(-4px) rotate(-1.2deg)}
 .card-save:hover{background:var(--sun)}
 .card-save:active{transform:scale(.9)!important}
@@ -660,7 +660,9 @@ html[data-lang=bn] .plan-tag{letter-spacing:0;text-transform:none;font-size:13px
 .stat:hover{transform:translateY(-4px);box-shadow:var(--lift)}
 .stat-sun{background:var(--sun)}.stat-doi{background:var(--doi)}.stat-sky{background:var(--sky)}
 .stat-icon{display:grid;place-items:center;width:46px;height:46px;margin-bottom:var(--s2);border-radius:50%;background:var(--ivory);border:var(--bw) solid var(--ink)}
-.stat-icon .icon{width:22px;height:22px;color:var(--chili-deep)}
+.stat-icon .icon{width:22px;height:22px;stroke-width:2;color:var(--chili-deep)}
+/* each overview icon takes a deep shade of its own card colour */
+.stat-sun .stat-icon .icon{color:#9a5a00}.stat-doi .stat-icon .icon{color:#b0412a}.stat-sky .stat-icon .icon{color:#2b6a61}
 .stat-label{font-size:14px;font-weight:700}
 .stat-num{font:800 round(clamp(32px,3.4vw,46px),1px)/1 var(--display);font-variation-settings:var(--soft)}
 .stat-go{position:absolute;top:var(--s5);right:var(--s5);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--ivory);transition:transform .4s var(--pop)}
@@ -901,7 +903,7 @@ html[data-lang=bn] .meal-now{text-transform:none;letter-spacing:0}
  .ingredient-list{columns:1}
  .recipe-grid,.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
  .card h3{font-size:18px}.card-meta{font-size:11px;margin-top:var(--s3)}
- .card-save{width:38px;height:38px;top:calc(var(--bw) + 8px);right:calc(var(--bw) + 8px)}
+ .card-save{width:38px;height:38px;top:calc(var(--bw) + 8px);right:calc(var(--bw) + 8px)}.card-save .icon{width:20px;height:20px}
  .hero h1{font-size:round(clamp(42px,12vw,60px),1px)}
  .note-card{right:-4px;bottom:-24px;max-width:210px}.note-card strong{font-size:22px}
  .st-hero{left:4px;top:-14px}
