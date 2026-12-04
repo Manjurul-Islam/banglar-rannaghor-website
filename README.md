@@ -16,7 +16,9 @@ Open http://127.0.0.1:8891/. `server.py` (Python 3.9+, standard library only) se
 
 ## Static hosting (Vercel)
 
-The site deploys as static files (`vercel.json`, `.vercelignore`). Browsing, search, Cook Mode, saving recipes on the device, language switching and the YouTube player all work. Accounts, membership reservations and the contact form need `server.py`; on static hosting the site says so instead of failing.
+The site deploys as static files (`vercel.json`, `.vercelignore`). Browsing, search, Cook Mode, saving recipes, language switching and the YouTube player all work.
+
+Without `server.py`, accounts run as **preview accounts** (`local-api.js`): sign up, log in, the account page, saved recipes, plan reservations, password change and recovery codes work entirely inside the visitor's browser (localStorage, PBKDF2-SHA256 password verifiers) and are labelled as such. Nothing is sent to the site owner. The contact form needs the real server and says so. With `server.py` running, every request goes to the real account server instead.
 
 ## Build
 

@@ -3,7 +3,7 @@
 from html import escape as E
 from i18n import L, A
 
-V = '15'
+V = '16'
 YOUTUBE = 'https://www.youtube.com/channel/UCcf99XTO-KPPAGs03HcNXdA'
 INSTAGRAM = 'https://www.instagram.com/banglarrannaghor/'
 
@@ -106,7 +106,7 @@ def head(title, description, page, title_bn=''):
 <link rel="preload" href="/assets/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css?v={V}">
 <script src="/loader.js?v={V}"></script>
-<script defer src="/recipes.js?v={V}"></script><script defer src="/site.js?v={V}"></script><script defer src="/account-ui.js?v={V}"></script>
+<script defer src="/local-api.js?v={V}"></script><script defer src="/recipes.js?v={V}"></script><script defer src="/site.js?v={V}"></script><script defer src="/account-ui.js?v={V}"></script>
 </head>
 <body data-page="{page}">'''
 

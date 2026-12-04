@@ -186,6 +186,29 @@ if(page === 'home'){
  $$('[data-spin]').forEach(b => b.addEventListener('click', crack));
 }
 
+/* ---------- home hero: featured recipe rotates; the dot's fill bar is the timer ---------- */
+const hs = $('[data-hero-slider]');
+if(hs){
+ addEventListener('load', () => $$('.hero-slide img', hs).forEach(i => {i.loading = 'eager';}), {once:true});
+ const slides = $$('.hero-slide', hs), notes = $$('.note-slide', hs), dots = $$('.hero-dot', hs);let cur = 0;
+ const go = n => {
+  if(n === cur) return;const prev = cur;cur = (n + slides.length) % slides.length;
+  slides.forEach((s, k) => {s.classList.toggle('is-leaving', k === prev);s.classList.toggle('is-active', k === cur);s.tabIndex = k === cur ? 0 : -1;s.toggleAttribute('aria-hidden', k !== cur);});
+  notes.forEach((s, k) => {s.classList.toggle('is-active', k === cur);s.toggleAttribute('aria-hidden', k !== cur);const a = $('a', s);if(a) a.tabIndex = k === cur ? 0 : -1;});
+  dots.forEach((d, k) => d.setAttribute('aria-pressed', String(k === cur)));
+  setTimeout(() => slides[prev].classList.remove('is-leaving'), 1150);
+ };
+ dots.forEach((d, k) => {d.addEventListener('click', () => go(k));$('i', d).addEventListener('animationend', () => {if(!reduce && k === cur) go(cur + 1);});});
+ const pause = on => hs.classList.toggle('is-paused', on);
+ hs.addEventListener('pointerenter', () => pause(true));hs.addEventListener('pointerleave', () => pause(false));
+ hs.addEventListener('focusin', () => pause(true));hs.addEventListener('focusout', e => {if(!hs.contains(e.relatedTarget)) pause(false);});
+ document.addEventListener('visibilitychange', () => pause(document.hidden));
+ if(reduce) pause(true);
+}
+
+/* ---------- FAQ: one answer open at a time (native details[name], with a fallback) ---------- */
+$$('details[name]').forEach(d => d.addEventListener('toggle', () => {if(d.open) $$(`details[name="${d.getAttribute('name')}"]`).forEach(o => {if(o !== d) o.open = false;});}));
+
 /* ---------- youtube: local posters, the video loads only when asked ---------- */
 const ytBox = $('[data-yt-player]');
 if(ytBox){
@@ -269,7 +292,7 @@ function progressUI(){
 if(page === 'account') progressUI();
 
 /* ---------- membership ---------- */
-const PLAN = {bondhu:['Bondhu', 'বন্ধু'], poribar:['Poribar', 'পরিবার']};
+const PLAN = {bondhu:['Friend', 'বন্ধু'], poribar:['Family', 'পরিবার']};
 const BN_ERR = window.BR_SERVER_BN || {};
 async function api(path, data){
  const res = await fetch('/api/' + path, data === undefined ? {cache:'no-store'} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});

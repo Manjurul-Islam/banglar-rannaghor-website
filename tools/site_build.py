@@ -168,6 +168,7 @@ def handi_markup():
 # ------------------------------------------------------------------ home
 def home():
     hero = BY_SLUG['mishti-doi-recipe-the-perfect-bengali-sweet-yogurt']
+    slides = [(hero, ('Sweet yogurt set in a clay pot', 'মাটির হাঁড়িতে জমানো মিষ্টি দই'), 'Mishti doi setting in a terracotta pot, lid lifted', ('Mishti Doi', 'মিষ্টি দই'))] + HERO_SLIDES()
     dishes = [('Bhaat', 'ভাত'), ('Bhorta', 'ভর্তা'), ('Dal', 'ডাল'), ('Doi Mach', 'দই মাছ'), ('Mishti Doi', 'মিষ্টি দই'), ('Sylheti Akhni', 'সিলেটি আখনি'),
               ('Pitha', 'পিঠা'), ('Khichuri', 'খিচুড়ি'), ('Haleem', 'হালিম'), ('Puran Dhakar Tehari', 'পুরান ঢাকার তেহারি'), ('Shaak', 'শাক'), ('Ilish', 'ইলিশ')]
     items = ''.join(f'<li>{L(en, bn)}{icon("chili")}</li>' for en, bn in dishes)
@@ -175,11 +176,14 @@ def home():
     tints = ['var(--doi)', 'var(--sky)', 'var(--leaf-2)', 'var(--clay)', '#f6dc8f']
 
     def plate(key, en, bn, ic, tint, n, on=False):
+        full = E(LABEL.get(key, 'Our picks'))
         return (f'<button type="button" class="plate" data-cat="{E(key)}" aria-pressed="{"true" if on else "false"}">'
                 f'<span class="plate-art"><span class="plate-disc" style="--tint:{tint}">{icon(ic, "dish")}</span><span class="plate-check">{icon("check")}</span></span>'
-                f'<span class="plate-name">{L(en, bn)}</span><span class="plate-count">{L(f"{n} recipes", f"{num(n)}টি রেসিপি")}</span></button>')
-    plates = plate('All', 'Our picks', 'বাছাই করা', 'serves', 'var(--sun)', COUNT, True)
-    plates += ''.join(plate(k, E(lbl), CAT_BN[k], ic, tints[i % 5], counts[k]) for i, (k, lbl, ic) in enumerate(CATEGORIES))
+                f'<span class="plate-name" title="{full}">{L(en, bn)}</span><span class="plate-count">{L(f"{n} recipes", f"{num(n)}টি রেসিপি")}</span></button>')
+    short = {'Rice': ('Rice', 'ভাত'), 'Fish': ('Fish', 'মাছ'), 'Chicken': ('Chicken', 'মুরগি'), 'Meat': ('Meat', 'মাংস'), 'Dal & Vegetables': ('Dal &amp; Veg', 'ডাল-সবজি'),
+             'Eggs': ('Eggs', 'ডিম'), 'Snacks': ('Snacks', 'নাশতা'), 'Bread': ('Breads', 'রুটি'), 'Sweets': ('Sweets', 'মিষ্টি')}
+    plates = plate('All', 'Our picks', 'বাছাই', 'serves', 'var(--sun)', COUNT, True)
+    plates += ''.join(plate(k, *short[k], ic, tints[i % 5], counts[k]) for i, (k, lbl, ic) in enumerate(CATEGORIES))
     tries = ''.join(f'<a class="chip chip-dash" href="/recipes/?q={q.replace(" ", "+")}">{L(q, bn)}</a>'
                     for q, bn in (('dal', 'ডাল'), ('biryani', 'বিরিয়ানি'), ('bhorta', 'ভর্তা'), ('egg curry', 'ডিমের তরকারি'), ('pitha', 'পিঠা')))
     picks = [r for r in RECIPES if r['featured'] and r['img']][:8]
@@ -188,6 +192,18 @@ def home():
                 ('/kitchen-guides/meal-plan/', ('Plan', 'পরিকল্পনা'), ('Weekly meal plan', 'সাপ্তাহিক মেনু'), ('Seven days of meals, with leftovers that carry into tomorrow.', 'সাত দিনের খাবার, আজকের বেঁচে যাওয়া খাবার কালকের কাজে।'), 'rice', 'nb-paper')]
     nb = ''.join(f'<a class="index-card {c}" href="{h}"><span class="card-tab">{L(*tab)}</span><span class="index-icon">{icon(ic)}</span><strong>{L(*t)}</strong><span class="index-copy">{L(*d)}</span><span class="round-go">{icon("arrow")}</span></a>' for h, tab, t, d, ic, c in notebook)
     defs, stage = handi_markup()
+    hero_imgs = hero_notes = hero_dots = ''
+    for n, (r, meta, alt, nm) in enumerate(slides):
+        on = n == 0
+        hidden = '' if on else ' aria-hidden="true"'
+        tab = '0' if on else '-1'
+        load = 'fetchpriority="high"' if on else 'loading="lazy"'
+        act = ' is-active' if on else ''
+        label = A('aria-label', 'Open the ' + r['title'] + ' recipe', tl_plain(r) + ' রেসিপি খুলুন')
+        hero_imgs += f'<a class="hero-slide{act}" href="{url(r)}" tabindex="{tab}"{hidden} {label}><img src="{r["img"]}" alt="{E(alt)}" width="1080" height="1080" {load}></a>'
+        hero_notes += f'<span class="note-slide{act}"{hidden}><a href="{url(r)}" tabindex="{tab}"><strong>{L(*nm)}</strong></a><span class="note-meta">{L(*meta)}</span></span>'
+        dot_label = A('aria-label', r['title'], tl_plain(r))
+        hero_dots += f'<button type="button" class="hero-dot" data-slide="{n}" aria-pressed="{str(on).lower()}" {dot_label}><i></i></button>'
     now_l = L('now', 'এখন')
     meal_tabs = ''.join(f'<button type="button" class="meal-tab" data-meal="{k}" aria-pressed="false">{icon(ic)}{L(en, bn)}<span class="meal-now">{now_l}</span></button>' for k, ic, en, bn in MEALS)
     body = f'''{defs}
@@ -199,10 +215,11 @@ def home():
   <form class="search-field search-lg" method="get" action="/recipes/" role="search"><label class="sr-only" for="query">{L('Search recipes', 'রেসিপি খুঁজুন')}</label>{icon('search')}<input id="query" name="q" type="search" {A('placeholder', 'Dish or ingredient', 'খাবার বা উপকরণের নাম')} autocomplete="off"><button class="btn btn-primary" type="submit">{L('Find recipes', 'খুঁজুন')}</button></form>
   <p class="chip-row hero-try"><span class="chip-label">{L('Try', 'চেষ্টা করুন')}</span>{tries}</p>
  </div>
- <figure class="hero-figure">
-  <a class="arch arch-photo arch-lift" href="{url(hero)}" {A('aria-label', 'Open the Mishti Doi recipe', 'মিষ্টি দইয়ের রেসিপি খুলুন')}><img src="{hero['img']}" alt="Mishti doi setting in a terracotta pot, lid lifted" width="1080" height="1080" fetchpriority="high"></a>
+ <figure class="hero-figure" data-hero-slider>
+  <div class="arch arch-photo arch-lift hero-arch">{hero_imgs}</div>
   {sticker('check', 'Tested<br>at home', 'ঘরে<br>পরীক্ষিত', 'st-hero')}
-  <figcaption class="note-card"><span class="eyebrow">{L('On the stove this week', 'এই সপ্তাহের চুলায়')}</span><a href="{url(hero)}"><strong>{L('Mishti Doi', 'মিষ্টি দই')}</strong></a><span class="note-meta">{L('Sweet yogurt set in a clay pot', 'মাটির হাঁড়িতে জমানো মিষ্টি দই')}</span></figcaption>
+  <figcaption class="note-card"><span class="eyebrow">{L('On the stove this week', 'এই সপ্তাহের চুলায়')}</span><span class="note-stack">{hero_notes}</span></figcaption>
+  <div class="hero-dots" role="group" {A('aria-label', 'Featured recipes', 'বাছাই করা রেসিপি')}>{hero_dots}</div>
  </figure>
 </section>
 <div class="marquee" {A('aria-label', 'Dishes we cook', 'আমাদের রান্না')}>{gamcha()}<div class="marquee-track"><ul>{items}</ul><ul aria-hidden="true">{items}</ul></div>{gamcha()}</div>
@@ -245,10 +262,24 @@ def home():
     write('index.html', 'home', 'Bangladeshi Recipes for Home Cooks', 'বাংলাদেশি ঘরোয়া রেসিপি', f'{COUNT} Bangladeshi home recipes, kitchen guides and a family test kitchen. Search by dish or ingredient.', body)
 
 
+def tl_plain(r):
+    return E(r.get('bt') or r['title'])
+
+
+def HERO_SLIDES():
+    want = [('sylheti-akhni', ('Sylhet’s one-pot beef and rice', 'সিলেটের এক হাঁড়ির মাংস-ভাত')),
+            ('daab-chingri', ('Prawns cooked inside a green coconut', 'ডাবের ভেতরে রাঁধা চিংড়ি')),
+            ('authentic-puran-dhakar-special-tehari-recipe-banglar-rannaghor', ('Old Dhaka’s mustard-oil tehari', 'সরিষার তেলে পুরান ঢাকার তেহারি')),
+            ('the-best-crispy-onion-piyaju-recipe', ('Crispy lentil fritters for iftar', 'ইফতারের মুচমুচে পেঁয়াজু'))]
+    names = {'sylheti-akhni': ('Sylheti Akhni', 'সিলেটি আখনি'), 'daab-chingri': ('Daab Chingri', 'ডাব চিংড়ি'),
+             'authentic-puran-dhakar-special-tehari-recipe-banglar-rannaghor': ('Puran Dhakar Tehari', 'পুরান ঢাকার তেহারি'), 'the-best-crispy-onion-piyaju-recipe': ('Piyaju', 'পেঁয়াজু')}
+    return [(BY_SLUG[s], meta, BY_SLUG[s]['title'], names[s]) for s, meta in want if s in BY_SLUG and BY_SLUG[s]['img']]
+
+
 MEALS = [('b', 'flame', 'Breakfast', 'সকালের নাশতা'), ('l', 'rice', 'Lunch', 'দুপুরের খাবার'), ('s', 'snack', 'Tea time', 'বিকেলের নাশতা'), ('d', 'pot', 'Dinner', 'রাতের খাবার'), ('w', 'sweet', 'Something sweet', 'মিষ্টিমুখ')]
 
-PLANS = [('bondhu', 'Bondhu', 'বন্ধু', 'CA$4.99', ('month', 'মাস'), [('Full-length cooking videos, every detail', 'পুরো রান্নার ভিডিও, প্রতিটি ধাপসহ'), ('Test-kitchen notes: the versions that didn’t make the cut', 'টেস্ট-কিচেনের নোট: যে সংস্করণগুলো বাদ পড়েছে'), ('Ask BR: send in your kitchen questions', 'আস্ক বিআর: রান্নার প্রশ্ন পাঠান'), ('Cancel anytime', 'যেকোনো সময় বাতিল')], False),
-         ('poribar', 'Poribar', 'পরিবার', 'CA$49.99', ('year', 'বছর'), [('Everything in Bondhu, for a full year', 'বন্ধুর সবকিছু, পুরো এক বছর'), ('Seasonal recipe collections (PDF) to keep', 'মৌসুমি রেসিপি সংকলন (পিডিএফ)'), ('A vote on what we cook next', 'পরের রান্না বাছাইয়ে ভোট'), ('Your name on our Poribar wall, if you like', 'চাইলে পরিবার দেয়ালে আপনার নাম'), ('About two months free compared with monthly', 'মাসিকের তুলনায় প্রায় দুই মাস ফ্রি')], True)]
+PLANS = [('bondhu', 'Friend', 'বন্ধু', 'CA$4.99', ('month', 'মাস'), [('Full-length cooking videos, every detail', 'পুরো রান্নার ভিডিও, প্রতিটি ধাপসহ'), ('Test-kitchen notes: the versions that didn’t make the cut', 'টেস্ট-কিচেনের নোট: যে সংস্করণগুলো বাদ পড়েছে'), ('Ask BR: send in your kitchen questions', 'আস্ক বিআর: রান্নার প্রশ্ন পাঠান'), ('Cancel anytime', 'যেকোনো সময় বাতিল')], False),
+         ('poribar', 'Family', 'পরিবার', 'CA$49.99', ('year', 'বছর'), [('Everything in Friend, for a full year', 'বন্ধুর সবকিছু, পুরো এক বছর'), ('Seasonal recipe collections (PDF) to keep', 'মৌসুমি রেসিপি সংকলন (পিডিএফ)'), ('A vote on what we cook next', 'পরের রান্না বাছাইয়ে ভোট'), ('Your name on our Family wall, if you like', 'চাইলে পরিবার দেয়ালে আপনার নাম'), ('About two months free compared with monthly', 'মাসিকের তুলনায় প্রায় দুই মাস ফ্রি')], True)]
 
 
 def tickets(link=False):
@@ -422,13 +453,13 @@ def membership():
     cards = ''
     for key, name, bn, price, per, perks, hot in PLANS:
         cards += (f'<article class="plan{" plan-hot" if hot else ""}" data-plan-card="{key}">' + (sticker('heart', 'Most<br>loved', 'সবার<br>প্রিয়', 'st-plan') if hot else '')
-                  + f'<p class="plan-tag">{L(bn, name)}</p><h2>{L(name, bn)}</h2><p class="plan-price">{price}<small> / {L(*per)}</small></p><ul class="ticks">'
+                  + (f'<p class="plan-tag plan-tag-hot">{icon("star")}{L("Yearly · best value", "বার্ষিক · সেরা দাম")}</p>' if hot else f'<p class="plan-tag">{icon("clock")}{L("Monthly", "মাসিক")}</p>') + f'<h2>{L(name, bn)}</h2><p class="plan-price">{price}<small> / {L(*per)}</small></p><ul class="ticks">'
                   + ''.join(f'<li>{icon("check")}{L(*p)}</li>' for p in perks) + f'</ul><button type="button" class="btn {"btn-primary" if hot else "btn-outline"} btn-block" data-plan="{key}"><span data-plan-label>{L("Choose " + name, bn + " বেছে নিন")}</span></button></article>')
     faq = [(('Do I need a membership to cook?', 'রান্না করতে কি মেম্বারশিপ লাগবে?'), ('No. Every recipe, guide and meal plan on this site is free, and so is a recipe account for saving dishes.', 'না। এই সাইটের সব রেসিপি, গাইড আর মেনু ফ্রি, রেসিপি সেভ করার অ্যাকাউন্টও ফ্রি।')),
            (('What happens when I choose a plan?', 'প্ল্যান বাছলে কী হয়?'), ('Your plan is reserved on your account. Online payment isn’t switched on yet, so you won’t be charged anything today. We’ll ask you to confirm before your first payment.', 'প্ল্যানটি আপনার অ্যাকাউন্টে রিজার্ভ হয়। অনলাইন পেমেন্ট এখনো চালু হয়নি, তাই আজ কোনো টাকা কাটা হবে না। প্রথম পেমেন্টের আগে আপনার সম্মতি নেওয়া হবে।')),
            (('Can I switch or cancel?', 'প্ল্যান বদলানো বা বাতিল করা যাবে?'), ('Yes. Change or cancel your reservation from your account page at any time.', 'হ্যাঁ। অ্যাকাউন্ট পাতা থেকে যেকোনো সময় রিজার্ভেশন বদলাতে বা বাতিল করতে পারবেন।')),
-           (('What’s the difference between the plans?', 'দুই প্ল্যানের পার্থক্য কী?'), ('Poribar includes everything in Bondhu for a full year, plus seasonal PDF collections and a vote on what we cook next.', 'পরিবার প্ল্যানে পুরো এক বছরের বন্ধু সুবিধা, সাথে মৌসুমি পিডিএফ সংকলন আর পরের রান্নায় ভোট।'))]
-    faq_html = ''.join(f'<details class="faq"><summary>{L(*q)}<span class="faq-ic">{icon("chev")}</span></summary><p>{L(*a)}</p></details>' for q, a in faq)
+           (('What’s the difference between the plans?', 'দুই প্ল্যানের পার্থক্য কী?'), ('Family includes everything in Friend for a full year, plus seasonal PDF collections and a vote on what we cook next.', 'পরিবার প্ল্যানে পুরো এক বছরের বন্ধু সুবিধা, সাথে মৌসুমি পিডিএফ সংকলন আর পরের রান্নায় ভোট।'))]
+    faq_html = ''.join(f'<details class="faq" name="faq"><summary>{L(*q)}<span class="faq-ic">{icon("chev")}</span></summary><p>{L(*a)}</p></details>' for q, a in faq)
     body = page_hero('Pull up a <em>chair</em>', 'বসে <em>পড়ুন</em>', 'We’ve been cooking with you for a decade. Join the family and help decide what we cook next.', 'এক দশক ধরে আপনাদের সাথে রাঁধছি। পরিবারে যোগ দিন, পরের রান্না বাছাইয়ে আপনিও থাকুন।',
                      [(None, 'Membership', 'মেম্বারশিপ')], ('Membership', 'মেম্বারশিপ'), ('star', 'From<br>CA$4.99', 'শুরু<br>CA$4.99')) + f'''
 <section class="section section-tight"><div class="wrap">
@@ -437,7 +468,7 @@ def membership():
  <p class="fine center">{L('Prices in Canadian dollars. Choosing a plan reserves it; no payment is taken yet.', 'দাম কানাডিয়ান ডলারে। প্ল্যান বাছলে তা রিজার্ভ হয়; এখনো কোনো পেমেন্ট নেওয়া হয় না।')}</p>
 </div></section>
 <section class="section band band-paper2 scallop"><div class="wrap faq-wrap"><div class="section-head stack"><h2>{L('Good <em>questions</em>', 'ভালো <em>প্রশ্ন</em>')}</h2><p>{L('Still unsure? <a href="/contact/">Ask us</a>.', 'এখনো দ্বিধা? <a href="/contact/">আমাদের জিজ্ঞেস করুন</a>।')}</p></div><div class="faqs">{faq_html}</div></div></section>'''
-    write('membership/index.html', 'membership', 'Membership', 'মেম্বারশিপ', 'Bondhu and Poribar memberships: full-length cooking videos, test-kitchen notes and seasonal collections.', body)
+    write('membership/index.html', 'membership', 'Membership', 'মেম্বারশিপ', 'Friend and Family memberships: full-length cooking videos, test-kitchen notes and seasonal collections.', body)
 
 
 def ffield(fid, name, en, bn, control, hint=''):
