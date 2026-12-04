@@ -195,7 +195,7 @@ def home():
                 ('/kitchen-guides/meal-plan/', ('Plan', 'পরিকল্পনা'), ('Weekly meal plan', 'সাপ্তাহিক মেনু'), ('Seven days of meals, with leftovers that carry into tomorrow.', 'সাত দিনের খাবার, আজকের বেঁচে যাওয়া খাবার কালকের কাজে।'), 'rice', 'nb-paper')]
     nb = ''.join(f'<a class="index-card {c}" href="{h}"><span class="card-tab">{L(*tab)}</span><span class="index-icon">{icon(ic)}</span><strong>{L(*t)}</strong><span class="index-copy">{L(*d)}</span><span class="round-go">{icon("arrow")}</span></a>' for h, tab, t, d, ic, c in notebook)
     defs, stage = handi_markup()
-    hero_imgs = hero_notes = hero_dots = ''
+    hero_imgs = hero_notes = ''
     for n, (r, meta, alt, nm) in enumerate(slides):
         on = n == 0
         hidden = '' if on else ' aria-hidden="true"'
@@ -205,8 +205,6 @@ def home():
         label = A('aria-label', 'Open the ' + r['title'] + ' recipe', tl_plain(r) + ' রেসিপি খুলুন')
         hero_imgs += f'<a class="hero-slide{act}" href="{url(r)}" tabindex="{tab}"{hidden} {label}><img src="{r["img"]}" alt="{E(alt)}" width="1080" height="1080" {load}></a>'
         hero_notes += f'<span class="note-slide{act}"{hidden}><a href="{url(r)}" tabindex="{tab}"><strong>{L(*nm)}</strong></a><span class="note-meta">{L(*meta)}</span></span>'
-        dot_label = A('aria-label', r['title'], tl_plain(r))
-        hero_dots += f'<button type="button" class="hero-dot" data-slide="{n}" aria-pressed="{str(on).lower()}" {dot_label}><i></i></button>'
     now_l = L('now', 'এখন')
     meal_tabs = ''.join(f'<button type="button" class="meal-tab" data-meal="{k}" aria-pressed="false">{icon(ic)}{L(en, bn)}<span class="meal-now">{now_l}</span></button>' for k, ic, en, bn in MEALS)
     body = f'''{defs}
@@ -222,7 +220,6 @@ def home():
   <div class="arch arch-photo arch-lift hero-arch">{hero_imgs}</div>
   {sticker('check', 'Tested<br>at home', 'ঘরে<br>পরীক্ষিত', 'st-hero')}
   <figcaption class="note-card"><span class="eyebrow">{L('On the stove this week', 'এই সপ্তাহের চুলায়')}</span><span class="note-stack">{hero_notes}</span></figcaption>
-  <div class="hero-dots" role="group" {A('aria-label', 'Featured recipes', 'বাছাই করা রেসিপি')}>{hero_dots}</div>
  </figure>
 </section>
 <div class="marquee" {A('aria-label', 'Dishes we cook', 'আমাদের রান্না')}>{gamcha()}<div class="marquee-track"><ul>{items}</ul><ul aria-hidden="true">{items}</ul></div>{gamcha()}</div>

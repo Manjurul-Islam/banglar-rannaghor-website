@@ -33,6 +33,7 @@ function applyLang(lang, announce){
  if(bn) root.dataset.lang = 'bn'; else delete root.dataset.lang;
  root.lang = bn ? 'bn' : 'en';
  try{localStorage.setItem('br:lang', bn ? 'bn' : 'en');}catch{}
+ requestAnimationFrame(() => window.dispatchEvent(new CustomEvent('br:lang', {detail:lang})));
  $$('*').forEach(el => {for(const a of [...el.attributes]){if(!a.name.startsWith('data-bn-')) continue;const name = a.name.slice(8);
   if(!el.hasAttribute('data-en-' + name)) el.setAttribute('data-en-' + name, el.getAttribute(name) ?? '');
   el.setAttribute(name, bn ? a.value : el.getAttribute('data-en-' + name));}});
@@ -186,24 +187,24 @@ if(page === 'home'){
  $$('[data-spin]').forEach(b => b.addEventListener('click', crack));
 }
 
-/* ---------- home hero: featured recipe rotates; the dot's fill bar is the timer ---------- */
+/* ---------- home hero: featured recipe rotates; the note card resizes to the recipe it shows ---------- */
 const hs = $('[data-hero-slider]');
 if(hs){
  addEventListener('load', () => $$('.hero-slide img', hs).forEach(i => {i.loading = 'eager';}), {once:true});
- const slides = $$('.hero-slide', hs), notes = $$('.note-slide', hs), dots = $$('.hero-dot', hs);let cur = 0;
+ const slides = $$('.hero-slide', hs), notes = $$('.note-slide', hs), stack = $('.note-stack', hs);let cur = 0, paused = false;
+ const fit = () => {const a = notes[cur];if(stack && a) stack.style.height = a.offsetHeight + 'px';};
  const go = n => {
-  if(n === cur) return;const prev = cur;cur = (n + slides.length) % slides.length;
+  const prev = cur;cur = (n + slides.length) % slides.length;if(prev === cur) return;
   slides.forEach((s, k) => {s.classList.toggle('is-leaving', k === prev);s.classList.toggle('is-active', k === cur);s.tabIndex = k === cur ? 0 : -1;s.toggleAttribute('aria-hidden', k !== cur);});
   notes.forEach((s, k) => {s.classList.toggle('is-active', k === cur);s.toggleAttribute('aria-hidden', k !== cur);const a = $('a', s);if(a) a.tabIndex = k === cur ? 0 : -1;});
-  dots.forEach((d, k) => d.setAttribute('aria-pressed', String(k === cur)));
-  setTimeout(() => slides[prev].classList.remove('is-leaving'), 1150);
+  fit();setTimeout(() => slides[prev].classList.remove('is-leaving'), 1150);
  };
- dots.forEach((d, k) => {d.addEventListener('click', () => go(k));$('i', d).addEventListener('animationend', () => {if(!reduce && k === cur) go(cur + 1);});});
- const pause = on => hs.classList.toggle('is-paused', on);
+ fit();addEventListener('resize', fit);document.fonts?.ready.then(fit);
+ const pause = on => {paused = on;};
  hs.addEventListener('pointerenter', () => pause(true));hs.addEventListener('pointerleave', () => pause(false));
  hs.addEventListener('focusin', () => pause(true));hs.addEventListener('focusout', e => {if(!hs.contains(e.relatedTarget)) pause(false);});
- document.addEventListener('visibilitychange', () => pause(document.hidden));
- if(reduce) pause(true);
+ if(!reduce) setInterval(() => {if(!paused && !document.hidden) go(cur + 1);}, 6000);
+ window.addEventListener('br:lang', fit);
 }
 
 /* ---------- FAQ: one answer open at a time (native details[name], with a fallback) ---------- */
