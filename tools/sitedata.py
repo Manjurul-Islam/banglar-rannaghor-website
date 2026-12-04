@@ -13,7 +13,7 @@ def _js(path):
 
 CATEGORIES = [  # (key, label, icon)
     ('Rice', 'Rice & biryani', 'rice'), ('Fish', 'Fish & seafood', 'fish'), ('Chicken', 'Chicken', 'chicken'),
-    ('Meat', 'Beef & mutton', 'pot'), ('Dal & Vegetables', 'Dal & vegetables', 'dal'), ('Eggs', 'Eggs', 'egg'),
+    ('Meat', 'Beef & mutton', 'steak'), ('Dal & Vegetables', 'Dal & vegetables', 'dal'), ('Eggs', 'Eggs', 'egg'),
     ('Snacks', 'Snacks & street food', 'snack'), ('Bread', 'Breads', 'bread'), ('Sweets', 'Sweets & drinks', 'sweet'),
 ]
 from titlecase import titlecase

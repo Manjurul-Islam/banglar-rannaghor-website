@@ -47,3 +47,5 @@ python3 tools/smoke.py && python3 tools/site_checks.py    # routes, links, ancho
 Studied for patterns, not copied: Cember Studio (oversized editorial type, chapter colour shifts), Condesa Interiors (friendly type, sticker accents), Urban Wild Studio (recurring illustration language), Fresh To Go (browsable food cards), Marcello (split hero), plus Bong Eats, Maunika Gowardhan, Ottolenghi, Pinch of Yum and RecipeTin Eats for recipe UX.
 
 Fonts: Fraunces, DM Sans, Baloo Da 2 and Noto Sans Bengali, all under the SIL Open Font License (`assets/OFL-*.txt`).
+
+Icons: [Hugeicons](https://hugeicons.com) Free (stroke rounded), MIT License, © 2025 Hugeicons. The context mapping lives in `tools/hugeicons_build.py`; run it against the `@hugeicons/core-free-icons` package to regenerate `tools/data/hugeicons.json`.

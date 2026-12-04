@@ -13,7 +13,7 @@ const bnum = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'
 const LN = n => L(n, bnum(n));
 const timeBn = s => bnum(String(s || '').replace(/\bhrs?\b|\bhours?\b/gi, 'ঘণ্টা').replace(/\bmins?\b|\bminutes?\b/gi, 'মিনিট'));
 const LABELS = window.BR_LABELS || {};
-const CAT_ICON = {Rice:'rice',Fish:'fish',Chicken:'chicken',Meat:'pot','Dal & Vegetables':'dal',Eggs:'egg',Snacks:'snack',Bread:'bread',Sweets:'sweet'};
+const CAT_ICON = {Rice:'rice',Fish:'fish',Chicken:'chicken',Meat:'steak','Dal & Vegetables':'dal',Eggs:'egg',Snacks:'snack',Bread:'bread',Sweets:'sweet'};
 const recipes = window.BR_RECIPES || [];
 const byId = new Map(recipes.map(r => [r.id, r])), bySlug = new Map(recipes.map(r => [r.slug, r]));
 const url = r => `/post/${r.slug}/`;
@@ -220,6 +220,14 @@ if(page === 'home'){
  };
  $$('[data-spin]').forEach(b => b.addEventListener('click', crack));
 }
+
+/* ---------- back to top: scroll the window itself (the old #top target was the sticky header, which never moves) ---------- */
+$$('a[href="#top"]').forEach(a => a.addEventListener('click', e => {
+ e.preventDefault();
+ window.scrollTo({top:0, behavior:reduce ? 'auto' : 'smooth'});
+ const skip = $('.skip-link') || $('.brand');if(skip) skip.focus({preventScroll:true});
+ if(location.hash) history.replaceState(null, '', location.pathname + location.search);
+}));
 
 /* ---------- home hero: featured recipe rotates; the note card resizes to the recipe it shows ---------- */
 const hs = $('[data-hero-slider]');

@@ -1,64 +1,20 @@
+from pathlib import Path
+import json
 # coding: utf-8
 """Shared page shell: <head>, icon sprite, header, footer and global dialogs (bilingual)."""
 from html import escape as E
 from i18n import L, A
 
-V = '27'
+V = '28'
 YOUTUBE = 'https://www.youtube.com/channel/UCcf99XTO-KPPAGs03HcNXdA'
 INSTAGRAM = 'https://www.instagram.com/banglarrannaghor/'
 
 # One family: 24px grid, 1.75 stroke, round caps and joins. Kitchen objects drawn, not generic shapes.
-_I = {
-    'arrow': '<path d="M5 12h14M13 6l6 6-6 6"/>',
-    'back': '<path d="M19 12H5M11 6l-6 6 6 6"/>',
-    'down': '<path d="M12 5v14M6 13l6 6 6-6"/>',
-    'up': '<path d="M12 19V5M6 11l6-6 6 6"/>',
-    'chev': '<path d="M6 9.5l6 6 6-6"/>',
-    'search': '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
-    'save': '<path d="M7 3.5h10a1 1 0 0 1 1 1V20.5l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/>',
-    'menu': '<path d="M4 7h16M4 12h16M4 17h10"/>',
-    'close': '<path d="M6 6l12 12M18 6L6 18"/>',
-    'user': '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
-    'clock': '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-    'serves': '<path d="M3.5 11.5h17c0 4.7-3.8 8-8.5 8s-8.5-3.3-8.5-8z"/><path d="M9 4.5c-.8 1 .8 2 0 3M12.5 3.5c-.8 1 .8 2 0 3M16 4.5c-.8 1 .8 2 0 3"/>',
-    'basket': '<path d="M3.5 10h17l-1.6 8.4a2 2 0 0 1-2 1.6H7.1a2 2 0 0 1-2-1.6z"/><path d="M8 10l3-6M16 10l-3-6M9 14v2.5M12 14v2.5M15 14v2.5"/>',
-    'steps': '<path d="M4 20h4v-4h4v-4h4V8h4"/><path d="M15 3.5h5v5"/>',
-    'print': '<path d="M7 9V3.5h10V9M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2M7 14h10v6.5H7z"/>',
-    'flame': '<path d="M12 21c3.9 0 6.5-2.6 6.5-6.2 0-3.8-3-6-4-9.8-2.4 1.6-3.6 3.6-3.8 5.8-1-.8-1.6-2-1.7-3.3C7 9.4 5.5 11.8 5.5 14.8 5.5 18.4 8.1 21 12 21z"/><path d="M12 21c-1.6 0-2.7-1.2-2.7-2.8 0-1.7 1.4-2.6 2.7-4.2 1.3 1.6 2.7 2.5 2.7 4.2 0 1.6-1.1 2.8-2.7 2.8z"/>',
-    'check': '<path d="M5 12.5l4.5 4.5L19 7"/>',
-    'mail': '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7.5l8 5.5 8-5.5"/>',
-    'globe': '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.4 5.4 3.4 8.5s-1 6.1-3.4 8.5c-2.4-2.4-3.4-5.4-3.4-8.5s1-6.1 3.4-8.5z"/>',
-    'logout': '<path d="M14 4h3.5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H14M10 16l-4-4 4-4M6 12h10"/>',
-    'key': '<circle cx="8" cy="15.5" r="3.5"/><path d="M10.5 13L19 4.5M16 7.5l2.5 2.5M13.5 10l2 2"/>',
-    'star': '<path d="M12 3.8l2.5 5.1 5.6.8-4 4 1 5.6-5.1-2.7-5 2.7 1-5.6-4-4 5.6-.8z"/>',
-    'book': '<path d="M4 5.5c2.7-1 5.3-1 8 .8 2.7-1.8 5.3-1.8 8-.8V19c-2.7-1-5.3-1-8 .8-2.7-1.8-5.3-1.8-8-.8z"/><path d="M12 6.3v13.5"/>',
-    'spoon': '<ellipse cx="15.5" cy="7.5" rx="3.6" ry="4.6" transform="rotate(40 15.5 7.5)"/><path d="M12.6 11.2L4.5 19.5"/>',
-    'leaf': '<path d="M5 19.5C5 11 10 5 19.5 4.5 19.5 14 14 19 5.5 19.5"/><path d="M5 19.5c3-4.2 6-7 10-9.5"/>',
-    'chili': '<path d="M17.5 7.5c.2-1.6 1.2-2.7 2.6-3"/><path d="M17.6 7.4c-1.5-.9-3.4-.3-4 1.4-1 3-3.5 6.4-9.1 8.9 5.2 2.6 11.6.8 13.6-4.5.9-2.2.6-4.4-.5-5.8z"/>',
-    'heart': '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/>',
-    'play': '<path d="M8 5.5v13l10-6.5z"/>',
-    'youtube': '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2l5 2.8-5 2.8z" fill="currentColor"/>',
-    'instagram': '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".7" fill="currentColor"/>',
-    # categories (same grid, drawn as dishes)
-    'bowl': '<path d="M3.5 12h17c-.4 4.4-4 7.5-8.5 7.5S3.9 16.4 3.5 12z"/><path d="M9 21h6"/>',
-    'rice': '<path d="M3.5 12.5h17c-.4 4.4-4 7.5-8.5 7.5s-8.1-3.1-8.5-7.5z"/><path d="M6 12.5C6.6 9.2 9.1 7 12 7s5.4 2.2 6 5.5M9.5 9.8l.6.4M12.6 8.8l.5.6M14.8 10.6l.4.6"/>',
-    'fish': '<path d="M2.5 12c3.2-4 6.4-5.5 9.8-5.5 3 0 5.4 1.6 7.2 3.6L21.5 8v8l-2-2.1c-1.8 2-4.2 3.6-7.2 3.6-3.4 0-6.6-1.5-9.8-5.5z"/><path d="M10.5 8.8c.9 2 .9 4.4 0 6.4"/><circle cx="7" cy="11.2" r=".8" fill="currentColor"/>',
-    'chicken': '<path d="M14.3 3.5c3.4 0 6.2 2.7 6.2 6 0 4.4-5.3 7-9.2 5.2C9.6 14 8.7 12.4 8.8 10.6c.2-4 2.3-7.1 5.5-7.1z"/><path d="M9.8 14.3l-3.4 3.4"/><path d="M6.4 17.7a1.7 1.7 0 1 0-1.3 3 1.7 1.7 0 1 0 3-1.3"/>',
-    'pot': '<path d="M4 11h16v2.5c0 4-3.6 6.5-8 6.5s-8-2.5-8-6.5z"/><path d="M2.5 11h19M8 11c0-2.2 1.8-4 4-4s4 1.8 4 4M12 7V5.5"/>',
-    'dal': '<path d="M3.5 12.5h17c-.4 4.4-4 7.5-8.5 7.5s-8.1-3.1-8.5-7.5z"/><path d="M6.5 12.5c1-1.3 2.2-1.3 3 0s2 1.3 3 0 2-1.3 3 0"/><path d="M15.5 9.5l5-6"/>',
-    'egg': '<path d="M12 3.5c3.6 0 6.5 5.6 6.5 10a6.5 6.5 0 0 1-13 0c0-4.4 2.9-10 6.5-10z"/><circle cx="12" cy="14.5" r="2.8"/>',
-    'snack': '<path d="M4 18.5L12 5l8 13.5z"/><path d="M8.6 14.5h6.8M10.6 11h2.8"/>',
-    'bread': '<path d="M5 19.5h14v-7.8a3 3 0 0 0 1.5-2.5C20.5 6.6 16.7 4.5 12 4.5S3.5 6.6 3.5 9.2c0 1 .5 1.9 1.5 2.5z"/><path d="M9 11v3.5M15 11v3.5"/>',
-    'sweet': '<path d="M3.5 13.5h17c-.4 4-4 7-8.5 7s-8.1-3-8.5-7z"/><circle cx="8.5" cy="10.8" r="2.4"/><circle cx="15.5" cy="10.8" r="2.4"/><circle cx="12" cy="8" r="2.4"/>',
-}
-# Optical centring: shift each icon's viewBox so its drawing (stroke included) sits dead centre in the box.
-# Offsets are the measured bbox-centre minus 12, in icon units; the play triangle is left as drawn on purpose.
-ICON_CENTRE = {"book": [0, 0.31], "bowl": [0, 4.5], "chev": [0, 0.5], "chicken": [0, 0.84], "chili": [0.3, -0.31], "dal": [0, -0.25], "egg": [0, -0.25], "flame": [0, 1], "heart": [0, 0.79], "key": [-0.25, -0.25], "leaf": [0.25, 0], "logout": [0.75, 0], "pot": [0, 0.75], "rice": [0, 1.5], "search": [0.5, 0.5], "serves": [0, -0.5], "snack": [0, -0.25], "spoon": [0.86, -1.42], "star": [0, -0.45], "steps": [0, -0.25], "sweet": [0, 1.05], "user": [0, 0.25]}
-
-
+# Icons: Hugeicons Free (stroke rounded), MIT License, (c) 2025 Hugeicons, https://hugeicons.com
+# Generated into tools/data/hugeicons.json by tools/hugeicons_build.py; see that file for the context mapping.
+_I = json.loads((Path(__file__).parent / 'data' / 'hugeicons.json').read_text(encoding='utf-8'))['icons']
 def _vb(k):
-    dx, dy = ICON_CENTRE.get(k, (0, 0))
-    return f'{dx:g} {dy:g} 24 24'
+    return '0 0 24 24'
 
 
 ICONS = ('<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0"><defs>'
@@ -78,7 +34,7 @@ LOADER = ('<div id="site-loader" aria-hidden="true"><div class="gamcha"></div><d
           '<span class="loader-line">' + L('Bhaat is on the stove…', 'ভাত চুলায় চড়েছে…') + '</span>'
           '<span class="loader-bar"><i></i></span></div><div class="gamcha"></div></div>')
 
-NAV = [('/recipes/', 'Recipes', 'রেসিপি', 'rice', ('recipes', 'recipe')),
+NAV = [('/recipes/', 'Recipes', 'রেসিপি', 'cookbook', ('recipes', 'recipe')),
        ('/bangladeshi-kitchen/', 'Bangladeshi kitchen', 'বাংলার রান্না', 'pot', ('heritage',)),
        ('/kitchen-guides/', 'Kitchen guides', 'রান্নার গাইড', 'book', ('guides', 'guide')),
        ('/membership/', 'Membership', 'মেম্বারশিপ', 'star', ('membership',))]
@@ -126,7 +82,8 @@ def header(page):
     sheet = ''.join(f'<a href="{h}"{cur if page in pages else ""}><span class="sheet-ic">{icon(ic)}</span>{L(en, bn)}{icon("arrow")}</a>' for h, en, bn, ic, pages in NAV)
     return f'''{ICONS}{LOADER}
 <a class="skip" href="#main">{L('Skip to content', 'মূল অংশে যান')}</a>
-<header class="site-header" id="top">
+<div id="top" tabindex="-1" aria-hidden="true"></div>
+<header class="site-header">
  {gamcha('gamcha-thin')}
  <div class="wrap header-bar">
   {BRAND()}

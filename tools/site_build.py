@@ -277,7 +277,7 @@ def HERO_SLIDES():
     return [(BY_SLUG[s], meta, BY_SLUG[s]['title'], names[s]) for s, meta in want if s in BY_SLUG and BY_SLUG[s]['img']]
 
 
-MEALS = [('b', 'flame', 'Breakfast', 'সকালের নাশতা'), ('l', 'rice', 'Lunch', 'দুপুরের খাবার'), ('s', 'snack', 'Tea time', 'বিকেলের নাশতা'), ('d', 'pot', 'Dinner', 'রাতের খাবার'), ('w', 'sweet', 'Something sweet', 'মিষ্টিমুখ')]
+MEALS = [('b', 'flame', 'Breakfast', 'সকালের নাশতা'), ('l', 'rice', 'Lunch', 'দুপুরের খাবার'), ('s', 'tea', 'Tea time', 'বিকেলের নাশতা'), ('d', 'pot', 'Dinner', 'রাতের খাবার'), ('w', 'sweet', 'Something sweet', 'মিষ্টিমুখ')]
 
 PLANS = [('bondhu', 'Friend', 'বন্ধু', 'CA$4.99', ('month', 'মাস'), [('Full-length cooking videos, every detail', 'পুরো রান্নার ভিডিও, প্রতিটি ধাপসহ'), ('Test-kitchen notes: the versions that didn’t make the cut', 'টেস্ট-কিচেনের নোট: যে সংস্করণগুলো বাদ পড়েছে'), ('Ask BR: send in your kitchen questions', 'আস্ক বিআর: রান্নার প্রশ্ন পাঠান'), ('Cancel anytime', 'যেকোনো সময় বাতিল')], False),
          ('poribar', 'Family', 'পরিবার', 'CA$49.99', ('year', 'বছর'), [('Everything in Friend, for a full year', 'বন্ধুর সবকিছু, পুরো এক বছর'), ('Seasonal recipe collections (PDF) to keep', 'মৌসুমি রেসিপি সংকলন (পিডিএফ)'), ('A vote on what we cook next', 'পরের রান্না বাছাইয়ে ভোট'), ('Your name on our Family wall, if you like', 'চাইলে পরিবার দেয়ালে আপনার নাম'), ('About two months free compared with monthly', 'মাসিকের তুলনায় প্রায় দুই মাস ফ্রি')], True)]
@@ -372,7 +372,7 @@ def heritage():
     for i, (name, bn, copy, copy_bn, words) in enumerate(regions):
         hits = find(*[rf'\b{w}' for w in words], n=1)[:3]
         links = ''.join(f'<li><a href="{url(h)}">{icon("arrow")}{tl(h)}</a></li>' for h in hits)
-        reg += f'<article class="region r-{i % 4}"><span class="region-pin">{icon("leaf")}</span><h3>{L(name, bn)}</h3><p>{L(copy, copy_bn)}</p>' + (f'<ul class="region-links">{links}</ul>' if links else '') + '</article>'
+        reg += f'<article class="region r-{i % 4}"><span class="region-pin">{icon("pin")}</span><h3>{L(name, bn)}</h3><p>{L(copy, copy_bn)}</p>' + (f'<ul class="region-links">{links}</ul>' if links else '') + '</article>'
     starters = find(r'bhorta', r'\bdal\b|daal', r'khichuri', r'tehari', r'pitha', r'biryani|biriyani', r'ilish|hilsa', r'rezala', n=1)[:8]
     secs = GUIDES['heritage']['sections']
     meal = ''.join(f'<p>{L(E(tidy(p)), MEAL_BN[i])}</p>' for i, p in enumerate(secs[0]['paragraphs']))
