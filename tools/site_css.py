@@ -153,6 +153,10 @@ a.arch-photo:hover img{transform:scale(1.04)}
 .main-nav a{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 13px;font-size:15px;font-weight:600;white-space:nowrap;transition:color .25s}
 .main-nav a:hover{color:var(--ink)}
 .main-nav a .icon{width:22px;height:22px;color:var(--ink);transition:color .25s}
+/* optical centring: each icon's drawing sits at a different height in its 24px grid, so line each one up with the text's x-height band */
+.main-nav a[href="/recipes/"] .icon{translate:0 -.25px}.main-nav a[href="/bangladeshi-kitchen/"] .icon{translate:0 .4px}
+.main-nav a[href="/kitchen-guides/"] .icon{translate:0 .9px}.main-nav a[href="/membership/"] .icon{translate:0 1.5px}
+html[data-lang=bn] .main-nav a .l-bn{position:relative;top:2px}
 .main-nav a[aria-current=page]{color:var(--chili);font-weight:700}
 .main-nav a[aria-current=page] .icon{color:var(--chili)}
 html:not(.js) .main-nav a[aria-current=page]{background:var(--orange-soft);border-radius:999px}
