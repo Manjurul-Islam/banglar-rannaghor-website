@@ -1,3 +1,4 @@
+import re
 # coding: utf-8
 """Writes /site.css: the single stylesheet for the whole site."""
 import math
@@ -282,7 +283,6 @@ html[data-lang=bn] .hero h1{line-height:1.08}
 .note-stack{position:relative;display:block;transition:height .5s var(--ease)}
 .note-slide{position:absolute;left:0;right:0;top:0;display:grid;gap:2px;visibility:hidden;opacity:0;transform:translateY(12px);transition:opacity .35s,transform .45s var(--ease),visibility 0s .45s}
 .note-slide.is-active{position:relative;visibility:visible;opacity:1;transform:none;transition:opacity .45s .35s,transform .6s .35s var(--pop)}
-.hero-figure.is-paused 
 /* ============ marquee ============ */
 .marquee{background:var(--sun);border-block:var(--bw) solid var(--ink);overflow:hidden}
 .marquee-track{display:flex;width:max-content;animation:marquee 44s linear infinite}
@@ -945,5 +945,47 @@ html[data-lang=bn] .meal-now{text-transform:none;letter-spacing:0}
 }
 '''
 
-(P / 'site.css').write_text(CSS.replace('__FLOWER__', flower()).strip() + '\n', encoding='utf-8')
+def _unround(v):
+    # round(EXPR,1px) -> EXPR, handling nested parentheses
+    out, i = '', 0
+    while True:
+        j = v.find('round(', i)
+        if j < 0:
+            return out + v[i:]
+        out += v[i:j]
+        k, depth = j + 6, 1
+        while depth:
+            depth += {'(': 1, ')': -1}.get(v[k], 0)
+            k += 1
+        inner = v[j + 6:k - 1]
+        cut, d = len(inner), 0
+        for n, ch in enumerate(inner):            # drop the trailing ",1px" step argument
+            d += {'(': 1, ')': -1}.get(ch, 0)
+            if ch == ',' and d == 0:
+                cut = n
+        out += _unround(inner[:cut])
+        i = k
+
+
+def with_fallbacks(css):
+    """Phones on older engines (Chrome < 125, Samsung Internet) drop any declaration using round().
+    Give each one a plain clamp() twin first; modern engines then override it with the rounded value."""
+    def decl(m):
+        prop, val = m.group(1), m.group(2)
+        if 'round(' not in val or prop.startswith('--'):
+            return m.group(0)
+        return f'{prop}:{_unround(val)};{prop}:{val}'
+    css = re.sub(r'(?<=[{;\s])([a-z-]+):([^;{}]*round\([^;{}]*)', decl, css)
+    # custom properties: plain value by default, rounded only where supported
+    rounded = re.findall(r'(--[\w-]+):([^;{}]*round\([^;{}]*)', css)
+    for prop, val in rounded:
+        css = css.replace(f'{prop}:{val}', f'{prop}:{_unround(val)}', 1)
+    if rounded:
+        css += '@supports (width:round(1.5px,1px)){:root{' + ';'.join(f'{p}:{v}' for p, v in rounded) + '}}\n'
+    # overflow-x:clip needs Chrome 90 / Safari 16: hidden first as a fallback
+    css = css.replace('overflow-x:clip', 'overflow-x:hidden;overflow-x:clip')
+    return css
+
+
+(P / 'site.css').write_text(with_fallbacks(CSS.replace('__FLOWER__', flower()).strip() + '\n'), encoding='utf-8')
 print('site.css', (P / 'site.css').stat().st_size)
