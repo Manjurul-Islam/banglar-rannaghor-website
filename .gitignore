@@ -1,0 +1,11 @@
+# verification screenshots and packaged builds
+review/
+*.zip
+# local tooling
+.vercel/
+.DS_Store
+__pycache__/
+*.pyc
+# account data must never live in the site folder
+*.sqlite3
+*.sqlite3-*
