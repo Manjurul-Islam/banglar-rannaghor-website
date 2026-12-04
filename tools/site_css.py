@@ -822,6 +822,7 @@ html[data-lang=bn] .meal-now{text-transform:none;letter-spacing:0}
  .index-card{min-height:280px}
 }
 @media(max-width:1120px){
+ .header-tools .tool-btn{width:46px;height:46px}.header-tools .tool-btn .icon{width:26px;height:26px;stroke-width:2}
  .hero-try .chip:nth-of-type(5){display:none}
  :root{--header-h:68px}
  .main-nav,.tool-divider,.header-tools .auth-out,.header-tools .account-chip,.header-tools .lang-switch{display:none!important}
@@ -929,7 +930,7 @@ html[data-lang=bn] .meal-now{text-transform:none;letter-spacing:0}
 }
 @media(max-width:380px){
  .brand{gap:8px}.brand-text{font-size:17px}.brand-mark{width:36px;height:36px}
- .header-tools{gap:0}.header-tools .tool-btn{width:38px;height:38px}
+ .header-tools{gap:0}.header-tools .tool-btn{width:40px;height:40px}.header-tools .tool-btn .icon{width:24px;height:24px}
  .search-lg .btn{padding:0 14px;font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){
