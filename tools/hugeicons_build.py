@@ -25,7 +25,8 @@ ICONS = {
     'basket': 'ShoppingBasket01Icon', # ingredients
     'steps': 'LeftToRightListNumberIcon',  # method steps
     'flame': 'FireIcon',              # family recipes, cook this tonight, breakfast
-    'spoon': 'SpoonIcon',             # crack the handi, recipe help
+    'spoon': 'SpoonIcon',             # recipe help
+    'crack': 'HammerIcon',            # Crack the handi button
     'leaf': 'Leaf01Icon',
     'chili': 'PepperIcon',            # marquee separators
     'bowl': 'Dish01Icon',             # photo-less recipe card

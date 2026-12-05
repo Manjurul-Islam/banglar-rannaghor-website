@@ -237,7 +237,7 @@ def home():
   <p>{L('We read the time where you are and fill the pot for that meal. One tap breaks it open. Don’t fancy it? Crack another.', 'আপনার এখানকার সময় দেখে সেই বেলার খাবার হাঁড়িতে ভরা হয়। এক টোকায় হাঁড়ি ভাঙুন। পছন্দ না হলে আরেকটা।')}</p>
   <div class="meal-tabs" role="group" {A('aria-label', 'Meal', 'কোন বেলার খাবার')}>{meal_tabs}</div>
   <p class="meal-note" data-meal-note aria-live="polite"></p>
-  <button type="button" class="crack-btn" data-spin><span class="crack-face">{icon('spoon')}<span data-spin-label>{L('Crack the handi', 'হাঁড়ি ভাঙুন')}</span></span></button></div>
+  <button type="button" class="crack-btn" data-spin><span class="crack-face">{icon('crack')}<span data-spin-label>{L('Crack the handi', 'হাঁড়ি ভাঙুন')}</span></span></button></div>
  <button type="button" class="handi-stage" data-spin {A('aria-label', 'Crack the handi for a random recipe', 'এলোমেলো একটি রেসিপির জন্য হাঁড়ি ভাঙুন')}>{stage}</button>
  <div class="handi-pick" data-pick aria-live="polite"><div class="handi-empty"><span class="handi-empty-icon">{icon('serves')}</span><strong>{L('Your dish lands here.', 'আপনার খাবার এখানে আসবে।')}</strong><span>{L(f'One of {COUNT} recipes, picked at random.', f'{num(COUNT)}টি রেসিপির যেকোনো একটি।')}</span></div></div>
 </div></section>
