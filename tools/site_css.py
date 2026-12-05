@@ -661,6 +661,7 @@ html[data-lang=bn] .plan-tag{letter-spacing:0;text-transform:none;font-size:13px
 .stat:hover{transform:translateY(-4px);box-shadow:var(--lift)}
 .stat-sun{background:var(--sun)}.stat-doi{background:var(--doi)}.stat-sky{background:var(--sky)}
 .stat-icon{display:grid;place-items:center;width:46px;height:46px;margin-bottom:var(--s2);border-radius:50%;background:var(--ivory);border:var(--bw) solid var(--ink)}
+[data-account-form=logout] .btn .icon{width:20px;height:20px;stroke-width:2}
 .stat-icon .icon{width:22px;height:22px;stroke-width:2;color:var(--chili-deep)}
 /* each overview icon takes a deep shade of its own card colour */
 .stat-sun .stat-icon .icon{color:#9a5a00}.stat-doi .stat-icon .icon{color:#b0412a}.stat-sky .stat-icon .icon{color:#2b6a61}

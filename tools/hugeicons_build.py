@@ -13,7 +13,7 @@ ICONS = {
     # navigation and UI
     'arrow': 'ArrowRight02Icon', 'back': 'ArrowLeft02Icon', 'down': 'ArrowDown02Icon', 'up': 'ArrowUp02Icon',
     'chev': 'ArrowDown01Icon', 'search': 'Search01Icon', 'save': 'Bookmark02Icon', 'menu': 'Menu01Icon',
-    'close': 'Cancel01Icon', 'user': 'UserCircleIcon', 'globe': 'LanguageSkillIcon', 'logout': 'Logout01Icon',
+    'close': 'Cancel01Icon', 'user': 'UserCircleIcon', 'globe': 'LanguageSkillIcon', 'logout': 'LogoutSquare01Icon',
     'key': 'Key01Icon', 'mail': 'Mail01Icon', 'check': 'Tick02Icon', 'print': 'PrinterIcon', 'play': 'PlayIcon',
     'star': 'StarIcon', 'heart': 'FavouriteIcon', 'clock': 'Clock01Icon', 'pin': 'Location01Icon',
     'youtube': 'YoutubeIcon', 'instagram': 'InstagramIcon',
