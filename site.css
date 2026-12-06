@@ -162,7 +162,9 @@ html:not(.js) .main-nav a[aria-current=page]{background:var(--orange-soft);borde
 .menu-trigger{display:none}
 /* dialogs */
 dialog{padding:0;border:var(--bw) solid var(--ink);color:var(--ink);background:var(--ivory)}
-dialog::backdrop{background:rgba(42,26,18,.55);backdrop-filter:blur(2px)}
+dialog::backdrop{background:rgba(42,26,18,0);backdrop-filter:blur(0);transition:background .35s var(--ease),backdrop-filter .35s var(--ease),display .35s allow-discrete,overlay .35s allow-discrete}
+dialog[open]::backdrop{background:rgba(42,26,18,.55);backdrop-filter:blur(2px)}
+@starting-style{dialog[open]::backdrop{background:rgba(42,26,18,0);backdrop-filter:blur(0)}}
 body:has(dialog[open]){overflow:hidden}
 .sheet{position:fixed;inset:0 0 0 auto;margin:0;width:min(420px,100%);max-width:100%;height:100%;max-height:none;border-width:0 0 0 var(--bw);padding:var(--s5);flex-direction:column;gap:var(--s5);overflow-y:auto;transform:translateX(100%);transition:transform .35s var(--ease),display .35s allow-discrete,overlay .35s allow-discrete}
 .sheet[open]{transform:none;display:flex}
