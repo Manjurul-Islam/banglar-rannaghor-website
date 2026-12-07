@@ -982,9 +982,9 @@ html[data-lang=bn] .meal-now{text-transform:none;letter-spacing:0}
 CSS += r'''
 /* Current refinement: compact nav, footer language, paired handi actions. */
 .main-nav{gap:0}
-.main-nav a{padding-inline:12px}
-@media(max-width:1380px){.main-nav a{padding-inline:11px}}
-@media(max-width:1180px){.main-nav a{padding-inline:10px}}
+.main-nav a{padding-inline:14px}
+@media(max-width:1380px){.main-nav a{padding-inline:13px}}
+@media(max-width:1180px){.main-nav a{padding-inline:12px}}
 .footer-language{display:flex;align-items:center;gap:16px}
 .footer-language>span{display:flex;align-items:center;gap:8px}
 .footer-language .lang-switch{color:var(--ink)}
