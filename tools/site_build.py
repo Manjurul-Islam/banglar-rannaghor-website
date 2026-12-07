@@ -237,9 +237,10 @@ def home():
   <p>{L('We read the time where you are and fill the pot for that meal. One tap breaks it open. Don’t fancy it? Crack another.', 'আপনার এখানকার সময় দেখে সেই বেলার খাবার হাঁড়িতে ভরা হয়। এক টোকায় হাঁড়ি ভাঙুন। পছন্দ না হলে আরেকটা।')}</p>
   <div class="meal-tabs" role="group" {A('aria-label', 'Meal', 'কোন বেলার খাবার')}>{meal_tabs}</div>
   <p class="meal-note" data-meal-note aria-live="polite"></p>
-  <button type="button" class="crack-btn" data-spin><span class="crack-face">{icon('crack')}<span data-spin-label>{L('Crack the handi', 'হাঁড়ি ভাঙুন')}</span></span></button><a class="link-arrow handi-fridge" href="/fridge/">{icon('fridge')}{L('Or cook with what’s in your fridge', 'অথবা ফ্রিজে যা আছে তা দিয়েই রাঁধুন')}{icon('arrow')}</a></div>
+  <button type="button" class="crack-btn" data-spin><span class="crack-face">{icon('crack')}<span data-spin-label>{L('Crack the handi', 'হাঁড়ি ভাঙুন')}</span></span></button></div>
  <button type="button" class="handi-stage" data-spin {A('aria-label', 'Crack the handi for a random recipe', 'এলোমেলো একটি রেসিপির জন্য হাঁড়ি ভাঙুন')}>{stage}</button>
  <div class="handi-pick" data-pick aria-live="polite"><div class="handi-empty"><span class="handi-empty-icon">{icon('serves')}</span><strong>{L('Your dish lands here.', 'আপনার খাবার এখানে আসবে।')}</strong><span>{L(f'One of {COUNT} recipes, picked at random.', f'{num(COUNT)}টি রেসিপির যেকোনো একটি।')}</span></div></div>
+ <a class="handi-fridge" href="/fridge/"><span class="handi-fridge-ic">{icon('fridge')}</span><span class="handi-fridge-txt"><strong>{L('Rather cook with what you have?', 'যা আছে তা দিয়েই রাঁধতে চান?')}</strong><span>{L('Tick what’s in your fridge and we’ll find the recipes that fit.', 'ফ্রিজে কী আছে টিক দিন, মানানসই রেসিপি আমরা খুঁজে দেব।')}</span></span><span class="btn btn-outline handi-fridge-btn">{L('Open the fridge', 'ফ্রিজ খুলুন')}{icon('arrow')}</span></a>
 </div></section>
 <section class="section band band-leaf scallop" id="bangladeshi-kitchen" aria-labelledby="table-title"><div class="wrap split">
  <figure class="split-figure"><div class="arch arch-photo arch-light"><img src="/assets/table.webp" width="1080" height="1080" loading="lazy" alt="A home meal tray with rice, bhorta and curries"></div>{sticker('serves', 'Bhorta<br>day!', 'আজ<br>ভর্তা!', 'st-doi st-table')}</figure>

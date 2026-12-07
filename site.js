@@ -392,7 +392,7 @@ if('IntersectionObserver' in window && !reduce){
 if(page === 'fridge' && window.BR_FRIDGE && $('[data-fridge]')){
  const F = window.BR_FRIDGE, ING = F.ing, BASICS = F.basics, MINOR = new Set(F.minor), NEEDS = F.needs, SWAPS = F.swaps;
  const GICON = Object.fromEntries(F.groups.map(g => [g[0], g[3]]));
- const MEALS = [['', 'serves', 'Anything', 'যেকোনো'], ['B', 'flame', 'Breakfast', 'সকালের নাশতা'], ['L', 'rice', 'Lunch', 'দুপুর'], ['D', 'pot', 'Dinner', 'রাত'], ['S', 'tea', 'Snack', 'নাশতা'], ['E', 'sweet', 'Dessert', 'মিষ্টি']];
+ const MEALS = [['', 'serves', 'Anything', 'যেকোনো'], ['B', 'flame', 'Breakfast', 'সকাল'], ['L', 'rice', 'Lunch', 'দুপুর'], ['D', 'pot', 'Dinner', 'রাত'], ['S', 'tea', 'Snack', 'নাশতা'], ['E', 'sweet', 'Dessert', 'মিষ্টি']];
  const QUICK = ['chicken', 'egg', 'dal', 'potato', 'shrimp', 'beef'];
  const list = F.recipes.map(([id, g, meal, mins]) => ({r: byId.get(id), meal, mins, groups: g.split('|').map(x => x.split(','))})).filter(x => x.r);
  const isSpice = c => ING[c] && ING[c][2] === 's';
@@ -451,8 +451,8 @@ if(page === 'fridge' && window.BR_FRIDGE && $('[data-fridge]')){
  const mins = m => m >= 120 ? L(`${Math.round(m / 60)} hr`, `${bnum(Math.round(m / 60))} ঘণ্টা`) : L(`${m} min`, `${bnum(m)} মিনিট`);
  function fcard(x, mode){
   let note = `<p class="fr-fit">${L('Uses your', 'লাগবে আপনার')} <b>${x.uses.map(lower).join(', ')}</b>${x.mins ? ` · ${L('about', 'প্রায়')} ${mins(x.mins)}` : ''}</p>`;
-  if(mode === 'swap'){const c = x.missing[0][0], s = SWAPS[c];note += `<p class="fr-note fr-note-swap">${icon('swap')}<span>${L(`No ${E(ING[c] ? ING[c][0].toLowerCase() : c)}? ${E(s[0])}.`, `${E(ING[c] ? ING[c][1] : c)} নেই? ${E(s[1])}।`)}</span></p>`;}
-  else if(mode !== 'ready' && x.missing.length) note += `<p class="fr-note fr-note-need">${icon('cart')}<span>${L('You’ll need', 'লাগবে')}: <b>${x.missing.map(g => g.map(lower).join(` ${L('or', 'বা')} `)).join(', ')}</b></span></p>`;
+  if(mode === 'swap'){const c = x.missing[0][0], s = SWAPS[c];note += `<div class="fr-note fr-note-swap"><span class="fr-note-ic">${icon('swap')}</span><div><p class="fr-note-k">${L(`No ${E(ING[c] ? ING[c][0].toLowerCase() : c)}?`, `${E(ING[c] ? ING[c][1] : c)} নেই?`)}</p><p class="fr-note-v">${L(E(s[0]) + '.', E(s[1]) + '।')}</p></div></div>`;}
+  else if(mode !== 'ready' && x.missing.length) note += `<div class="fr-note fr-note-need"><span class="fr-note-ic">${icon('cart')}</span><div><p class="fr-note-k">${L('You’ll need', 'যা লাগবে')}</p><p class="fr-need">${x.missing.map(g => `<span>${g.map(lower).join(` ${L('or', 'বা')} `)}</span>`).join('')}</p></div></div>`;
   return card(x.r).replace(/<\/article>$/, note + '</article>');
  }
  const PILES = [['ready', 'check', 'Ready to Cook', 'রান্নার জন্য তৈরি', 'You have everything for these.', 'এগুলোর সবকিছু আপনার আছে।'],

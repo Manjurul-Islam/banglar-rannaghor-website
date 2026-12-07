@@ -5,7 +5,7 @@ import json
 from html import escape as E
 from i18n import L, A
 
-V = '34'
+V = '35'
 YOUTUBE = 'https://www.youtube.com/channel/UCcf99XTO-KPPAGs03HcNXdA'
 INSTAGRAM = 'https://www.instagram.com/banglarrannaghor/'
 
@@ -35,6 +35,7 @@ LOADER = ('<div id="site-loader" aria-hidden="true"><div class="gamcha"></div><d
           '<span class="loader-bar"><i></i></span></div><div class="gamcha"></div></div>')
 
 NAV = [('/recipes/', 'Recipes', 'রেসিপি', 'cookbook', ('recipes', 'recipe')),
+       ('/fridge/', 'Fridge Finder', 'ফ্রিজে কী আছে', 'fridge', ('fridge',)),
        ('/bangladeshi-kitchen/', 'Bangladeshi kitchen', 'বাংলার রান্না', 'pot', ('heritage',)),
        ('/kitchen-guides/', 'Kitchen guides', 'রান্নার গাইড', 'book', ('guides', 'guide')),
        ('/membership/', 'Membership', 'মেম্বারশিপ', 'star', ('membership',))]
@@ -93,7 +94,7 @@ def header(page):
    <button class="tool-btn" type="button" data-search-open {A('aria-label', 'Search recipes', 'রেসিপি খুঁজুন')}>{icon('search')}</button>
    <button class="tool-btn saved-trigger" type="button" data-saved {A('aria-label', 'Saved recipes', 'সেভ করা রেসিপি')}>{icon('save')}<small id="saved-count" class="count" hidden></small></button>
    <span class="tool-divider" aria-hidden="true"></span>
-   <div class="auth-out"><a class="nav-login" href="/login/" data-auth-link>{L('Log in', 'লগ ইন')}</a><a class="btn btn-primary btn-sm" href="/signup/" data-signup-link>{L('Sign up', 'সাইন আপ')}</a></div>
+   <div class="auth-out"><a class="btn btn-primary btn-sm nav-login" href="/login/" data-auth-link>{icon('user')}{L('Log in', 'লগ ইন')}</a></div>
    <a class="auth-in account-chip" href="/account/"{cur if page == 'account' else ''} hidden><span class="avatar" data-user-initial>·</span>{L('My kitchen', 'আমার রান্নাঘর')}</a>
    <button class="tool-btn menu-trigger" type="button" data-menu {A('aria-label', 'Open menu', 'মেনু খুলুন')} aria-haspopup="dialog">{icon('menu')}</button>
   </div>
@@ -103,7 +104,7 @@ def header(page):
  <div class="sheet-head"><span id="menu-title" class="eyebrow">{L('Menu', 'মেনু')}</span><button type="button" class="tool-btn" data-close {A('aria-label', 'Close menu', 'মেনু বন্ধ করুন')}>{icon('close')}</button></div>
  <nav class="sheet-nav" {A('aria-label', 'Mobile', 'মোবাইল মেনু')}>{sheet}</nav>
  <div class="sheet-lang"><span>{icon('globe')}{L('Language', 'ভাষা')}</span>{LANG}</div>
- <div class="sheet-auth auth-out"><a class="btn btn-outline" href="/login/" data-auth-link>{L('Log in', 'লগ ইন')}</a><a class="btn btn-primary" href="/signup/" data-signup-link>{L('Sign up free', 'ফ্রি সাইন আপ')}</a></div>
+ <div class="sheet-auth sheet-auth-one auth-out"><a class="btn btn-primary" href="/login/" data-auth-link>{icon('user')}{L('Log in', 'লগ ইন')}</a></div>
  <div class="sheet-auth auth-in" hidden><a class="btn btn-outline" href="/account/">{icon('user')}{L('My kitchen', 'আমার রান্নাঘর')}</a><a class="btn btn-outline" href="/saved/">{icon('save')}{L('Saved', 'সেভ করা')}</a></div>
  <div class="sheet-foot"><a href="{YOUTUBE}" rel="noopener">{icon('youtube')} YouTube</a><a href="{INSTAGRAM}" rel="noopener">{icon('instagram')} Instagram</a></div>
 </dialog>
