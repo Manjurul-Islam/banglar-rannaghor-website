@@ -157,7 +157,12 @@ a.arch-photo:hover img{transform:scale(1.04)}
 /* the display font sits ~1px low (Latin) and ~1px high (Bangla) in its line box: put the letters' body on the icon's centre line */
 :is(.main-nav,.sheet-nav) a .l-bn{position:relative;top:1px}
 .main-nav a .icon{translate:0 -.5px}
-.main-nav a{padding-top:2px}
+.main-nav a{padding-top:1.25px}
+html[data-lang=bn] .main-nav a[href="/recipes/"] .l-bn{top:2px}
+html[data-lang=bn] .main-nav a[href="/fridge/"] .l-bn{top:.375px}
+html[data-lang=bn] .main-nav a[href="/bangladeshi-kitchen/"] .l-bn{top:.25px}
+html[data-lang=bn] .main-nav a[href="/kitchen-guides/"] .l-bn{top:.375px}
+html[data-lang=bn] .main-nav a[href="/membership/"] .l-bn{top:.625px}
 .sheet-ic .icon{width:22px;height:22px}
 .main-nav a[aria-current=page]{color:var(--chili);font-weight:700}
 .main-nav a[aria-current=page] .icon{color:var(--chili)}
@@ -1107,6 +1112,29 @@ html[data-lang=bn] .fr-note-k{letter-spacing:0;text-transform:none;font-size:13p
 .fr-note-need{grid-template-columns:max-content minmax(0,1fr);gap:8px;align-items:start}
 .fr-note-need>.fr-note-k{min-height:28px;white-space:nowrap;font-size:12px;letter-spacing:0;text-transform:none}
 .fr-note-need>.fr-need{margin:0;gap:6px}
+/* Cooking controls and matching message bubble. */
+.handi-actions .handi-crack,.handi-actions .handi-open-fridge{min-height:48px;padding:0 16px;font-size:14px;gap:8px;flex-shrink:0}
+.handi-actions .handi-crack .icon,.handi-actions .handi-open-fridge .icon{width:20px;height:20px;stroke-width:2}
+.handi-hint{position:absolute;z-index:4;bottom:calc(100% - 8px);left:50%;display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;width:260px;padding:16px;text-align:left;border:var(--bw) solid var(--ink);border-radius:16px;background:var(--ivory);color:var(--ink);box-shadow:3px 4px 0 var(--ink);opacity:0;visibility:hidden;transform:translate(-50%,10px) scale(.97);transform-origin:50% 100%;pointer-events:none;transition:opacity .25s ease,transform .35s var(--ease),visibility 0s .35s}
+.handi-hint::after{content:"";position:absolute;bottom:-8px;left:calc(50% - 7px);width:12px;height:12px;background:var(--ivory);border-right:var(--bw) solid var(--ink);border-bottom:var(--bw) solid var(--ink);transform:rotate(45deg)}
+.handi-hint-icon{display:grid;place-items:center;width:32px;height:32px;border:1.5px solid var(--ink);border-radius:50%;background:var(--sun)}
+.handi-hint-icon .icon{width:19px;height:19px;stroke-width:2}
+.handi-hint strong{display:block;font:800 17px/1.25 var(--display)}
+.handi-hint strong+span{display:block;margin-top:5px;font:500 13px/1.5 var(--body);color:var(--muted)}
+@media(hover:hover){.handi-stage:hover:not(.is-cracking):not(.is-broken) .handi-hint{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);transition-delay:0s}}
+.handi-stage:focus-visible .handi-hint{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);transition-delay:0s}
+@media(max-width:374px){.handi-actions .handi-crack,.handi-actions .handi-open-fridge{padding-inline:12px;font-size:13px;gap:6px}}
+/* Plain comma-separated ingredients; continuation lines retain the list column. */
+.fr-note-need>.fr-note-k{min-height:0;line-height:1.5;font-size:13px;font-weight:700}
+.fr-note-need>.fr-need{display:block;margin:0;line-height:1.5;font-size:13px;color:var(--ink)}
+.fr-need>span{display:inline;padding:0;border:0;border-radius:0;background:none;font:inherit}
+/* Remove the final card-row spacer and last pile margin before section padding. */
+.fr-grid{margin-bottom:calc(0px - var(--grid-y))}
+.fr-pile:last-child{margin-bottom:0}
+body[data-page=fridge] main>.section{padding-bottom:var(--sec)}
+.faq[data-st=closed]{box-shadow:none}
+.faq[data-st=closed] .faq-ic{transform:rotate(0);background:var(--paper-2)}
+.faq[data-st=open] .faq-ic{transform:rotate(180deg);background:var(--sun)}
 @media(max-width:1280px){.fr-tool{grid-template-columns:340px minmax(0,1fr);gap:36px}.fr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1120px){.fr-how{grid-template-columns:repeat(2,minmax(0,1fr))}.swaps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){

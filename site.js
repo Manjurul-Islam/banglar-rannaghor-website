@@ -148,7 +148,7 @@ if(page === 'home'){
  show('All');
 
  /* ---------- the handi: crack, shatter, reveal ---------- */
- const stage = $('.handi-stage'), pickBox = $('[data-pick]'), btn = $('.crack-btn'), img = $('[data-reveal-img]');
+ const stage = $('.handi-stage'), pickBox = $('[data-pick]'), btn = $('.handi-crack'), img = $('[data-reveal-img]');
  let last = null, busy = false, broken = false;
  /* meal by the visitor's local clock */
  const MEAL = {b:['breakfast', 'সকালের নাশতা'], l:['lunch', 'দুপুরের খাবার'], s:['tea time', 'বিকেলের নাশতা'], d:['dinner', 'রাতের খাবার'], w:['something sweet', 'মিষ্টিমুখ']};
@@ -249,8 +249,32 @@ if(hs){
  window.addEventListener('br:lang', fit);
 }
 
-/* ---------- FAQ: one answer open at a time (native details[name], with a fallback) ---------- */
-$$('details[name]').forEach(d => d.addEventListener('toggle', () => {if(d.open) $$(`details[name="${d.getAttribute('name')}"]`).forEach(o => {if(o !== d) o.open = false;});}));
+/* ---------- FAQ: reversible height motion, including close ---------- */
+const faqMotion = new WeakMap();
+function animateFaq(d, open){
+ const previous = faqMotion.get(d), start = d.getBoundingClientRect().height;
+ if(previous){clearTimeout(previous.timer);previous.animation?.cancel();}
+ d.dataset.st = open ? 'open' : 'closed';
+ d.open = true;
+ d.style.height = '';d.style.overflow = 'hidden';
+ const summary = d.querySelector('summary');
+ const edge = parseFloat(getComputedStyle(d).borderTopWidth) + parseFloat(getComputedStyle(d).borderBottomWidth);
+ const end = open ? d.scrollHeight + edge : summary.getBoundingClientRect().height + edge;
+ const token = {};
+ const finish = () => {if(faqMotion.get(d) !== token) return;clearTimeout(token.timer);d.open = open;d.style.height = '';d.style.overflow = '';faqMotion.delete(d);};
+ faqMotion.set(d,token);
+ if(reduce){finish();return;}
+ token.animation = d.animate([{height:start+'px'},{height:end+'px'}],{duration:open?340:240,easing:'cubic-bezier(.2,.7,.2,1)'});
+ token.animation.onfinish = finish;token.timer = setTimeout(finish,open?430:330);
+}
+$$('.faq').forEach(d => {
+ d.dataset.faqGroup = d.getAttribute('name') || '';d.removeAttribute('name');d.dataset.st = d.open ? 'open' : 'closed';
+ d.querySelector('summary').addEventListener('click', e => {
+  e.preventDefault();const open = d.dataset.st !== 'open';
+  if(open) $$('.faq').forEach(o=>{if(o!==d && o.dataset.faqGroup===d.dataset.faqGroup && o.dataset.st==='open') animateFaq(o,false);});
+  animateFaq(d,open);
+ });
+});
 
 /* ---------- youtube: local posters, the video loads only when asked ---------- */
 const ytBox = $('[data-yt-player]');
@@ -452,7 +476,7 @@ if(page === 'fridge' && window.BR_FRIDGE && $('[data-fridge]')){
  function fcard(x, mode){
   let note = `<p class="fr-fit">${L('Uses your', 'লাগবে আপনার')} <b>${x.uses.map(lower).join(', ')}</b>${x.mins ? ` · ${L('about', 'প্রায়')} ${mins(x.mins)}` : ''}</p>`;
   if(mode === 'swap'){const c = x.missing[0][0], s = SWAPS[c];note += `<div class="fr-note fr-note-swap"><span class="fr-note-ic">${icon('swap')}</span><div><p class="fr-note-k">${L(`No ${E(ING[c] ? ING[c][0].toLowerCase() : c)}?`, `${E(ING[c] ? ING[c][1] : c)} নেই?`)}</p><p class="fr-note-v">${L(E(s[0]) + '.', E(s[1]) + '।')}</p></div></div>`;}
-  else if(mode !== 'ready' && x.missing.length) note += `<div class="fr-note fr-note-need"><p class="fr-note-k">${L('You’ll need:', 'যা লাগবে:')}</p><p class="fr-need">${x.missing.map(g => `<span>${g.map(lower).join(` ${L('or', 'বা')} `)}</span>`).join('')}</p></div>`;
+  else if(mode !== 'ready' && x.missing.length) note += `<div class="fr-note fr-note-need"><p class="fr-note-k">${L('Youll Need:', 'যা লাগবে:')}</p><p class="fr-need">${x.missing.map(g => `<span>${g.map(lower).join(` ${L('or', 'বা')} `)}</span>`).join(', ')}</p></div>`;
   return card(x.r).replace(/<\/article>$/, note + '</article>');
  }
  const PILES = [['ready', 'check', 'Ready to Cook', 'রান্নার জন্য তৈরি', 'You have everything for these.', 'এগুলোর সবকিছু আপনার আছে।'],
