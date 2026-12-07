@@ -5,7 +5,7 @@ import json
 from html import escape as E
 from i18n import L, A
 
-V = '35'
+V = '36'
 YOUTUBE = 'https://www.youtube.com/channel/UCcf99XTO-KPPAGs03HcNXdA'
 INSTAGRAM = 'https://www.instagram.com/banglarrannaghor/'
 
@@ -90,7 +90,6 @@ def header(page):
   {BRAND()}
   <nav class="main-nav" {A('aria-label', 'Main', 'প্রধান মেনু')}><span class="nav-hover" aria-hidden="true"></span><span class="nav-thumb" aria-hidden="true"></span>{links}</nav>
   <div class="header-tools">
-   {LANG}
    <button class="tool-btn" type="button" data-search-open {A('aria-label', 'Search recipes', 'রেসিপি খুঁজুন')}>{icon('search')}</button>
    <button class="tool-btn saved-trigger" type="button" data-saved {A('aria-label', 'Saved recipes', 'সেভ করা রেসিপি')}>{icon('save')}<small id="saved-count" class="count" hidden></small></button>
    <span class="tool-divider" aria-hidden="true"></span>
@@ -103,7 +102,6 @@ def header(page):
 <dialog class="sheet" id="menu-dialog" aria-labelledby="menu-title">
  <div class="sheet-head"><span id="menu-title" class="eyebrow">{L('Menu', 'মেনু')}</span><button type="button" class="tool-btn" data-close {A('aria-label', 'Close menu', 'মেনু বন্ধ করুন')}>{icon('close')}</button></div>
  <nav class="sheet-nav" {A('aria-label', 'Mobile', 'মোবাইল মেনু')}>{sheet}</nav>
- <div class="sheet-lang"><span>{icon('globe')}{L('Language', 'ভাষা')}</span>{LANG}</div>
  <div class="sheet-auth sheet-auth-one auth-out"><a class="btn btn-primary" href="/login/" data-auth-link>{icon('user')}{L('Log in', 'লগ ইন')}</a></div>
  <div class="sheet-auth auth-in" hidden><a class="btn btn-outline" href="/account/">{icon('user')}{L('My kitchen', 'আমার রান্নাঘর')}</a><a class="btn btn-outline" href="/saved/">{icon('save')}{L('Saved', 'সেভ করা')}</a></div>
  <div class="sheet-foot"><a href="{YOUTUBE}" rel="noopener">{icon('youtube')} YouTube</a><a href="{INSTAGRAM}" rel="noopener">{icon('instagram')} Instagram</a></div>
@@ -143,7 +141,7 @@ def footer():
   </div>
  </div>
  <div class="foot-wordmark" lang="bn" aria-hidden="true">বাংলার রান্নাঘর</div>
- <div class="wrap foot-bottom"><span>{L('© 2026 Banglar Rannaghor', '© ২০২৬ বাংলার রান্নাঘর')}</span><a href="#top" class="back-top">{L('Back to top', 'উপরে যান')} {icon('up')}</a></div>
+ <div class="wrap foot-bottom"><div class="footer-language"><span>{icon("globe")}{L("Language", "ভাষা")}</span>{LANG}</div><span>{L('© 2026 Banglar Rannaghor', '© ২০২৬ বাংলার রান্নাঘর')}</span><a href="#top" class="back-top">{L('Back to top', 'উপরে যান')} {icon('up')}</a></div>
 </footer>
 <dialog class="sheet" id="saved-dialog" aria-labelledby="saved-title">
  <div class="sheet-head"><h2 id="saved-title">{L('Saved recipes', 'সেভ করা রেসিপি')}</h2><button type="button" class="tool-btn" data-close {A('aria-label', 'Close saved recipes', 'বন্ধ করুন')}>{icon('close')}</button></div>

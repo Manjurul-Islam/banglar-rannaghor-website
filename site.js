@@ -452,7 +452,7 @@ if(page === 'fridge' && window.BR_FRIDGE && $('[data-fridge]')){
  function fcard(x, mode){
   let note = `<p class="fr-fit">${L('Uses your', 'লাগবে আপনার')} <b>${x.uses.map(lower).join(', ')}</b>${x.mins ? ` · ${L('about', 'প্রায়')} ${mins(x.mins)}` : ''}</p>`;
   if(mode === 'swap'){const c = x.missing[0][0], s = SWAPS[c];note += `<div class="fr-note fr-note-swap"><span class="fr-note-ic">${icon('swap')}</span><div><p class="fr-note-k">${L(`No ${E(ING[c] ? ING[c][0].toLowerCase() : c)}?`, `${E(ING[c] ? ING[c][1] : c)} নেই?`)}</p><p class="fr-note-v">${L(E(s[0]) + '.', E(s[1]) + '।')}</p></div></div>`;}
-  else if(mode !== 'ready' && x.missing.length) note += `<div class="fr-note fr-note-need"><span class="fr-note-ic">${icon('cart')}</span><div><p class="fr-note-k">${L('You’ll need', 'যা লাগবে')}</p><p class="fr-need">${x.missing.map(g => `<span>${g.map(lower).join(` ${L('or', 'বা')} `)}</span>`).join('')}</p></div></div>`;
+  else if(mode !== 'ready' && x.missing.length) note += `<div class="fr-note fr-note-need"><p class="fr-note-k">${L('You’ll need:', 'যা লাগবে:')}</p><p class="fr-need">${x.missing.map(g => `<span>${g.map(lower).join(` ${L('or', 'বা')} `)}</span>`).join('')}</p></div>`;
   return card(x.r).replace(/<\/article>$/, note + '</article>');
  }
  const PILES = [['ready', 'check', 'Ready to Cook', 'রান্নার জন্য তৈরি', 'You have everything for these.', 'এগুলোর সবকিছু আপনার আছে।'],

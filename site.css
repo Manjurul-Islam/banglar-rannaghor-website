@@ -953,6 +953,23 @@ html[data-lang=bn] .meal-now{text-transform:none;letter-spacing:0}
  .ingredient-row input{display:none}.step-list li{break-inside:avoid}
 }
 
+/* Current refinement: compact nav, footer language, paired handi actions. */
+.main-nav{gap:0}
+.main-nav a{padding-inline:8px}
+@media(max-width:1380px){.main-nav a{padding-inline:8px}}
+@media(max-width:1180px){.main-nav a{padding-inline:7px}}
+.footer-language{display:flex;align-items:center;gap:16px}
+.footer-language>span{display:flex;align-items:center;gap:8px}
+.footer-language .lang-switch{color:var(--ink)}
+.footer-language .icon{stroke-width:2}
+.handi-actions{display:flex;align-items:center;gap:12px;margin-top:24px;flex-wrap:nowrap}
+.handi-copy .handi-actions .crack-btn{margin-top:0;width:auto;flex:none}
+.handi-actions .crack-face{min-height:50px;gap:8px;padding:0 14px 0 6px;font-size:14px}
+.handi-actions .crack-face .icon{width:34px;height:34px;padding:6px}
+.handi-open-fridge{min-height:56px;padding-inline:14px;font-size:14px;gap:7px;flex-shrink:0;background:var(--ivory)}
+.handi-open-fridge .icon{width:20px;height:20px;stroke-width:2}
+@media(max-width:640px){.foot-bottom{gap:16px;padding-block:24px}.handi-actions{gap:10px}.handi-actions .crack-face{padding-right:12px}.handi-open-fridge{padding-inline:12px}}
+@media(max-width:374px){.handi-actions{gap:8px}.handi-actions .crack-face{font-size:13px;gap:6px;padding-right:10px}.handi-actions .crack-face .icon{width:30px;height:30px}.handi-open-fridge{font-size:13px;padding-inline:10px;gap:6px}}
 /* ============ fridge finder ============ */
 .fr-tool{display:grid;grid-template-columns:380px minmax(0,1fr);gap:48px;align-items:start}
 .fr-panel{position:sticky;top:calc(var(--header-h) + 24px);max-height:calc(100vh - var(--header-h) - 48px);overflow:auto;overscroll-behavior:contain;padding:28px 24px 0;border:var(--bw) solid var(--ink);border-radius:var(--r);background:var(--ivory);box-shadow:var(--lift);scrollbar-width:none}
@@ -1057,6 +1074,17 @@ html[data-lang=bn] .fr-note-k{letter-spacing:0;text-transform:none;font-size:13p
 .swaps-all summary::-webkit-details-marker{display:none}
 .swaps-all[open] summary .icon{transform:rotate(180deg)}
 .swaps-all .swaps{margin-top:24px}
+.fr-grid{row-gap:0}
+.fr-grid>.card{display:grid;grid-row:span 6;grid-template-rows:subgrid;row-gap:0;margin-bottom:var(--grid-y);align-content:start}
+.fr-grid>.card>.card-img{grid-row:1}
+.fr-grid>.card>.card-meta{grid-row:2}
+.fr-grid>.card>h3{grid-row:3}
+.fr-grid>.card>.card-sub{grid-row:4}
+.fr-grid>.card>.fr-fit{grid-row:5}
+.fr-grid>.card>.fr-note{grid-row:6;align-self:start}
+.fr-note-need{grid-template-columns:max-content minmax(0,1fr);gap:8px;align-items:start}
+.fr-note-need>.fr-note-k{min-height:28px;white-space:nowrap;font-size:12px;letter-spacing:0;text-transform:none}
+.fr-note-need>.fr-need{margin:0;gap:6px}
 @media(max-width:1280px){.fr-tool{grid-template-columns:340px minmax(0,1fr);gap:36px}.fr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1120px){.fr-how{grid-template-columns:repeat(2,minmax(0,1fr))}.swaps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){
