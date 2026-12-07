@@ -5,7 +5,7 @@ import json
 from html import escape as E
 from i18n import L, A
 
-V = '33'
+V = '34'
 YOUTUBE = 'https://www.youtube.com/channel/UCcf99XTO-KPPAGs03HcNXdA'
 INSTAGRAM = 'https://www.instagram.com/banglarrannaghor/'
 
@@ -119,7 +119,7 @@ def footer():
     def col(en, bn, items):
         return (f'<div class="foot-col"><h2>{L(en, bn)}</h2><ul>'
                 + ''.join(f'<li><a href="{h}"{a}>{L(te, tb)}</a></li>' for h, te, tb, a in items) + '</ul></div>')
-    cols = (col('Cook', 'রান্না', [('/recipes/', 'All recipes', 'সব রেসিপি', ''), ('/bangladeshi-kitchen/', 'Bangladeshi kitchen', 'বাংলার রান্না', ''),
+    cols = (col('Cook', 'রান্না', [('/recipes/', 'All recipes', 'সব রেসিপি', ''), ('/fridge/', 'Cook with what you have', 'যা আছে তা দিয়ে রান্না', ''), ('/bangladeshi-kitchen/', 'Bangladeshi kitchen', 'বাংলার রান্না', ''),
                                    ('/recipes/?category=Rice', 'Rice &amp; biryani', 'ভাত ও বিরিয়ানি', ''), ('/recipes/?category=Sweets', 'Sweets &amp; pitha', 'মিষ্টি ও পিঠা', '')])
             + col('Learn', 'শিখুন', [('/kitchen-guides/spices/', 'Spice glossary', 'মসলার তালিকা', ''), ('/kitchen-guides/techniques/', 'Kitchen hacks', 'রান্নার কৌশল', ''),
                                      ('/kitchen-guides/meal-plan/', 'Weekly meal plan', 'সাপ্তাহিক মেনু', ''), ('/about/', 'About us', 'আমাদের কথা', '')])

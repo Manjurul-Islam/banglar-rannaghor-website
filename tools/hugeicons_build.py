@@ -31,6 +31,10 @@ ICONS = {
     'chili': 'PepperIcon',            # marquee separators
     'bowl': 'Dish01Icon',             # photo-less recipe card
     'tea': 'TeaIcon',                 # tea-time meal
+    # fridge finder
+    'fridge': 'FridgeIcon', 'swap': 'ArrowDataTransferHorizontalIcon', 'share': 'Share08Icon', 'cart': 'ShoppingCart01Icon',
+    'timer': 'Timer02Icon', 'milk': 'MilkBottleIcon', 'wheat': 'WheatIcon', 'idea': 'Idea01Icon', 'refresh': 'Refresh01Icon',
+    'sparkle': 'SparklesIcon', 'link': 'Link01Icon', 'sort': 'Sorting05Icon',
     # food categories
     'rice': 'RiceBowl01Icon', 'fish': 'FishFoodIcon', 'chicken': 'ChickenThighsIcon', 'steak': 'SteakIcon',
     'dal': 'SoupIcon', 'egg': 'EggsIcon', 'snack': 'FrenchFries02Icon', 'bread': 'Bread01Icon', 'sweet': 'CakeSliceIcon',

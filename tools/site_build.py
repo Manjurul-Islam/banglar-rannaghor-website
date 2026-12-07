@@ -5,7 +5,7 @@ from html import escape as E
 from pathlib import Path
 import sitedata
 from sitedata import CATEGORIES, LABEL
-from shell import head, header, footer, icon, gamcha, YOUTUBE, INSTAGRAM
+from shell import head, header, footer, icon, gamcha, YOUTUBE, INSTAGRAM, V
 from account_pages import field, form, receipt
 from i18n import L, A, num, time_bn, CAT_BN, MEAL_BN, HACKS_BN, DAYS_BN, SPICE_HEAD_BN, SPICE_BN, SERVER_BN
 
@@ -237,7 +237,7 @@ def home():
   <p>{L('We read the time where you are and fill the pot for that meal. One tap breaks it open. Don’t fancy it? Crack another.', 'আপনার এখানকার সময় দেখে সেই বেলার খাবার হাঁড়িতে ভরা হয়। এক টোকায় হাঁড়ি ভাঙুন। পছন্দ না হলে আরেকটা।')}</p>
   <div class="meal-tabs" role="group" {A('aria-label', 'Meal', 'কোন বেলার খাবার')}>{meal_tabs}</div>
   <p class="meal-note" data-meal-note aria-live="polite"></p>
-  <button type="button" class="crack-btn" data-spin><span class="crack-face">{icon('crack')}<span data-spin-label>{L('Crack the handi', 'হাঁড়ি ভাঙুন')}</span></span></button></div>
+  <button type="button" class="crack-btn" data-spin><span class="crack-face">{icon('crack')}<span data-spin-label>{L('Crack the handi', 'হাঁড়ি ভাঙুন')}</span></span></button><a class="link-arrow handi-fridge" href="/fridge/">{icon('fridge')}{L('Or cook with what’s in your fridge', 'অথবা ফ্রিজে যা আছে তা দিয়েই রাঁধুন')}{icon('arrow')}</a></div>
  <button type="button" class="handi-stage" data-spin {A('aria-label', 'Crack the handi for a random recipe', 'এলোমেলো একটি রেসিপির জন্য হাঁড়ি ভাঙুন')}>{stage}</button>
  <div class="handi-pick" data-pick aria-live="polite"><div class="handi-empty"><span class="handi-empty-icon">{icon('serves')}</span><strong>{L('Your dish lands here.', 'আপনার খাবার এখানে আসবে।')}</strong><span>{L(f'One of {COUNT} recipes, picked at random.', f'{num(COUNT)}টি রেসিপির যেকোনো একটি।')}</span></div></div>
 </div></section>
@@ -298,7 +298,7 @@ def tickets(link=False):
 def recipes_index():
     chips = f'<a class="chip" href="/recipes/" data-cat-link="All">{icon("serves")}{L("All", "সব")}</a>' + ''.join(f'<a class="chip" href="/recipes/?category={E(k)}" data-cat-link="{E(k)}">{icon(ic)}{cat(k)}</a>' for k, l, ic in CATEGORIES)
     first = ''.join(card(r) for r in RECIPES[:16])
-    body = page_hero('All <em>recipes</em>', 'সব <em>রেসিপি</em>', f'{COUNT} dishes from our kitchen. Search by name, or by what’s already in your fridge.', f'আমাদের রান্নাঘরের {num(COUNT)}টি পদ। নাম দিয়ে খুঁজুন, অথবা ফ্রিজে যা আছে তা দিয়ে।',
+    body = page_hero('All <em>recipes</em>', 'সব <em>রেসিপি</em>', f'{COUNT} dishes from our kitchen. Search by name, or by <a href="/fridge/">what’s already in your fridge</a>.', f'আমাদের রান্নাঘরের {num(COUNT)}টি পদ। নাম দিয়ে খুঁজুন, অথবা <a href="/fridge/">ফ্রিজে যা আছে তা দিয়ে</a>।',
                      [(None, 'Recipes', 'রেসিপি')], ('Recipe library', 'রেসিপির ভাণ্ডার'), ('rice', f'{COUNT} dishes', f'{num(COUNT)}টি পদ')) + f'''
 <section class="section section-tight"><div class="wrap library">
  <form class="search-field search-lg" id="library-form" role="search"><label class="sr-only" for="library-q">{L('Search recipes', 'রেসিপি খুঁজুন')}</label>{icon('search')}<input type="search" id="library-q" name="q" {A('placeholder', 'Try “chingri”, “spinach” or “eid”', 'যেমন “চিংড়ি”, “পালং” বা “ঈদ”')} autocomplete="off"><button class="btn btn-primary" type="submit">{L('Search', 'খুঁজুন')}</button></form>
@@ -595,8 +595,77 @@ def clean_old():
         (P / f).unlink(missing_ok=True)
 
 
+# ------------------------------------------------------------------ fridge finder
+def fridge():
+    import fridge_build
+    fridge_build.build()
+    data = json.loads((P / 'fridge.js').read_text(encoding='utf-8').split('=', 1)[1].rstrip().rstrip(';'))
+    n = len(data['recipes'])
+    piles = [('ready', 'check', 'Ready to cook', 'রান্নার জন্য তৈরি', 'You have everything. Pick one and start.', 'সব আছে। একটা বেছে নিয়ে শুরু করুন।'),
+             ('swap', 'swap', 'With one easy swap', 'একটা সহজ বদলে', 'One thing short, and we tell you what to use instead.', 'একটা জিনিস কম, তার বদলে কী দেবেন তা আমরা বলে দিই।'),
+             ('one', 'cart', 'Missing just one thing', 'শুধু একটা জিনিস কম', 'One item to borrow from a neighbour or pick up.', 'একটা জিনিস পাশের বাসা থেকে চেয়ে নিন বা কিনে আনুন।'),
+             ('shop', 'basket', 'A quick shop away', 'একটু বাজার করলেই', 'Two to four things to buy. Good for tomorrow.', 'দুই থেকে চারটা জিনিস কিনতে হবে। কালকের জন্য ভালো।')]
+    how = ''.join(f'<article class="k-{k}"><span class="fr-pile-ic">{icon(ic)}</span><h3>{L(en, bn)}</h3><p>{L(de, db)}</p></article>' for k, ic, en, bn, de, db in piles)
+    ing = data['ing']
+    extra = {'masoor': ('Masoor dal', 'মসুর ডাল', 18), 'moong': ('Moong dal', 'মুগ ডাল', 15)}
+    def name(c):
+        if c in ing: return ing[c][0], ing[c][1], ing[c][3]
+        return extra.get(c, (c, c, 0))
+    order = sorted(data['swaps'], key=lambda c: -name(c)[2])
+
+    def swap_card(c):
+        en, bn, fen, fbn = data['swaps'][c]
+        ne, nb, _ = name(c)
+        short_en = re.sub(r'\s*\(.*?\)', '', ne).split(' / ')[0]
+        short_bn = re.sub(r'\s*\(.*?\)', '', nb).split(' / ')[0]
+        return (f'<article class="swap-card"><p class="swap-no">{icon("swap")}{L(f"No {E(short_en.lower())}?", f"{short_bn} নেই?")}</p>'
+                f'<p class="swap-use">{L(E(en), E(bn))}</p><p class="swap-for"><b>{L("Works for", "যেখানে চলে")}:</b> {L(E(fen), E(fbn))}</p></article>')
+    top, rest = order[:9], order[9:]
+    faq = [(('Do I have to tick every spice?', 'সব মসলা কি টিক দিতে হবে?'), ('No. Leave “I have the usual spices” switched on and we assume turmeric, chili powder, cumin, coriander, garam masala and whole spices. Switch it off to tick spices one by one.', 'না। “সাধারণ মসলা আছে” চালু রাখলে আমরা ধরে নিই হলুদ, মরিচ, জিরা, ধনে, গরম মসলা আর গোটা মসলা আছে। আলাদা করে টিক দিতে চাইলে এটি বন্ধ করুন।')),
+           (('Why are onion, garlic, ginger, chilies and rice already ticked?', 'পেঁয়াজ, রসুন, আদা, মরিচ আর চাল আগে থেকেই টিক কেন?'), ('Almost every Bangladeshi kitchen has them. Untick anything you’ve run out of and the list updates straight away.', 'প্রায় সব বাঙালি রান্নাঘরে এগুলো থাকে। যা ফুরিয়ে গেছে তার টিক তুলে দিন, তালিকা সাথে সাথে বদলে যাবে।')),
+           (('What counts as a small extra?', 'কোনগুলো ছোটখাটো জিনিস ধরা হয়?'), ('Tomato, lemon, fresh coriander, mint, curry leaves and spring onion. A recipe isn’t marked as missing something just because of these.', 'টমেটো, লেবু, ধনেপাতা, পুদিনা, কারি পাতা আর পেঁয়াজকলি। শুধু এগুলোর জন্য কোনো রেসিপিকে “কম আছে” ধরা হয় না।')),
+           (('Can I share my list?', 'আমার তালিকা কি শেয়ার করা যাবে?'), ('Yes. The page address keeps what you ticked, so “Share” sends your exact list. We also remember it on this device for next time.', 'হ্যাঁ। পাতার ঠিকানায় আপনার টিক দেওয়া জিনিসগুলো থাকে, তাই “শেয়ার” করলে হুবহু তালিকাটাই যায়। পরের বারের জন্য এই ডিভাইসেও মনে রাখি।'))]
+    faq_html = ''.join(f'<details class="faq" name="faq"><summary>{L(*q)}<span class="faq-ic">{icon("chev")}</span></summary><p>{L(*a)}</p></details>' for q, a in faq)
+    body = page_hero('What’s in your <em>fridge?</em>', 'ফ্রিজে <em>কী আছে?</em>',
+                     'Tick what you have. We’ll show what you can cook tonight, what needs one easy swap, and what’s a quick shop away.',
+                     'যা আছে টিক দিন। আজ রাতে কী রাঁধতে পারবেন, কোনটায় একটা সহজ বদল লাগবে, আর কোনটার জন্য একটু বাজার করতে হবে, দেখিয়ে দেব।',
+                     [(None, 'Fridge finder', 'ফ্রিজ থেকে রান্না')], ('Cook with what you have', 'যা আছে তা দিয়েই রান্না'), ('fridge', f'{n} recipes', f'{num(n)}টি রেসিপি')) + f'''
+<section class="section section-tight"><div class="wrap fr-tool" data-fridge>
+ <aside class="fr-panel" {A('aria-label', 'Your ingredients', 'আপনার উপকরণ')}>
+  <div class="fr-step"><span class="fr-num" aria-hidden="true">{L('1', '১')}</span><h2>{L('What are you cooking?', 'কোন বেলার রান্না?')}</h2></div>
+  <div class="fr-meals" role="group" {A('aria-label', 'Meal', 'বেলা')} data-fr-meals></div>
+  <div class="fr-step"><span class="fr-num" aria-hidden="true">{L('2', '২')}</span><h2>{L('What do you have?', 'ঘরে কী আছে?')}</h2></div>
+  <p class="fr-hint">{L('Onion, garlic, ginger, green chilies and rice are ticked to start. Untick anything you’re out of.', 'পেঁয়াজ, রসুন, আদা, কাঁচা মরিচ আর চাল আগে থেকেই টিক দেওয়া। যা নেই তার টিক তুলে দিন।')}</p>
+  <label class="fr-switch"><input type="checkbox" id="fr-spices" checked><span class="fr-track" aria-hidden="true"></span><span>{L('I have the usual spices', 'সাধারণ মসলা আছে')}<small>{L('Turmeric, chili, cumin, coriander, garam masala, whole spices', 'হলুদ, মরিচ, জিরা, ধনে, গরম মসলা, গোটা মসলা')}</small></span></label>
+  <div class="search-field fr-search">{icon('search')}<label class="sr-only" for="fr-q">{L('Find an ingredient', 'উপকরণ খুঁজুন')}</label><input type="search" id="fr-q" {A('placeholder', 'Find an ingredient, e.g. paneer', 'উপকরণ খুঁজুন, যেমন পনির')} autocomplete="off"></div>
+  <div data-fr-groups></div>
+  <div class="fr-panel-foot"><span class="fr-picked" data-fr-picked></span><button type="button" data-fr-reset>{icon('refresh')}{L('Start over', 'আবার শুরু')}</button></div>
+ </aside>
+ <div class="fr-results" id="fr-results">
+  <div class="fr-bar"><h2 id="fr-count" tabindex="-1" aria-live="polite">{L('Tick a main ingredient', 'একটা প্রধান উপকরণ টিক দিন')}</h2>
+   <div class="fr-tools"><div class="fr-seg" role="group" {A('aria-label', 'Sort', 'সাজান')}><button type="button" data-fr-sort="best" aria-pressed="true">{icon('sparkle')}{L('Best match', 'সবচেয়ে মানানসই')}</button><button type="button" data-fr-sort="quick" aria-pressed="false">{icon('timer')}{L('Quickest', 'কম সময়ের')}</button></div>
+   <button type="button" class="btn btn-outline btn-sm fr-share" data-fr-share {A('aria-label', 'Share my list', 'আমার তালিকা শেয়ার করুন')}>{icon('share')}<span>{L('Share', 'শেয়ার')}</span></button></div></div>
+  <div class="fr-basket" data-fr-basket hidden></div>
+  <div data-fr-out><noscript><p class="fr-empty">{L('The fridge finder needs JavaScript. You can still <a href="/recipes/">browse every recipe</a>.', 'ফ্রিজ থেকে রান্নার জন্য জাভাস্ক্রিপ্ট লাগবে। চাইলে <a href="/recipes/">সব রেসিপি দেখুন</a>।')}</p></noscript></div>
+ </div>
+ <a class="btn btn-primary fr-jump" href="#fr-results" data-fr-jump>{icon('fridge')}<span data-fr-jump-label>{L('See recipes', 'রেসিপি দেখুন')}</span></a>
+</div></section>
+<section class="section band band-paper2 scallop" aria-labelledby="fr-how-title"><div class="wrap">
+ <div class="section-head"><div><p class="eyebrow">{L('How it sorts', 'কীভাবে সাজায়')}</p><h2 id="fr-how-title">{L('Four piles, so you know <em>what’s next</em>', 'চার ভাগে, যাতে বোঝেন <em>এরপর কী</em>')}</h2></div><p>{L(f'Every one of our {n} recipes is tagged with what it needs. Tick your kitchen and each recipe lands in one of these.', f'আমাদের {num(n)}টি রেসিপির প্রতিটিতে কী লাগে তা চিহ্নিত করা আছে। আপনার রান্নাঘরে কী আছে টিক দিলে প্রতিটি রেসিপি এর একটায় পড়ে।')}</p></div>
+ <div class="fr-how">{how}</div>
+</div></section>
+<section class="section" aria-labelledby="swaps-title"><div class="wrap">
+ <div class="section-head"><div><p class="eyebrow">{L('Smart swaps', 'বুদ্ধির বদল')}</p><h2 id="swaps-title">{L('Out of something? <em>Use this.</em>', 'কিছু ফুরিয়ে গেছে? <em>এটা দিন।</em>')}</h2></div><p>{L('Tested stand-ins from our kitchen, and where they work. The finder uses these to fill the “one easy swap” pile.', 'আমাদের রান্নাঘরে পরীক্ষা করা বিকল্প, আর কোথায় চলে। “একটা সহজ বদলে” ভাগটা এগুলো দিয়েই ভরে।')}</p></div>
+ <div class="swaps">{''.join(swap_card(c) for c in top)}</div>
+ <details class="swaps-all"><summary class="btn btn-outline">{L(f'All {len(order)} swaps', f'সব {num(len(order))}টি বদল')}{icon('chev')}</summary><div class="swaps">{''.join(swap_card(c) for c in rest)}</div></details>
+</div></section>
+<section class="section band band-paper2 scallop"><div class="wrap faq-wrap"><div class="section-head stack"><h2>{L('Good <em>questions</em>', 'ভালো <em>প্রশ্ন</em>')}</h2><p>{L('Can’t find a dish you love? <a href="/recipes/">Browse every recipe</a>.', 'পছন্দের খাবার পাচ্ছেন না? <a href="/recipes/">সব রেসিপি দেখুন</a>।')}</p></div><div class="faqs">{faq_html}</div></div></section>
+<script src="/fridge.js?v={V}"></script>'''
+    write('fridge/index.html', 'fridge', 'What can I cook with what I have?', 'যা আছে তা দিয়ে কী রাঁধব?', f'Tick what’s in your fridge and cupboard and find which of our {n} Bangladeshi home recipes you can cook tonight.', body)
+
+
 if __name__ == '__main__':
     clean_old(); write_data(); home(); recipes_index()
     for r in RECIPES: recipe_page(r)
-    heritage(); guides(); about(); membership(); contact(); legal(); accounts(); saved_and_404()
+    heritage(); guides(); about(); membership(); fridge(); contact(); legal(); accounts(); saved_and_404()
     print('built', len(PAGES), 'pages,', COUNT, 'recipes')

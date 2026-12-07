@@ -24,7 +24,7 @@ TTL = 7 * 86400
 COOKIE = 'br_session'
 ROUNDS = 600000
 ROUTES = {'signup','login','logout','session','password','saved','recover','membership','contact'}
-PAGES = {'about','account','bangladeshi-kitchen','kitchen-guides','login','membership','post','recipes','recover','saved','signup','contact','privacy','terms'}
+PAGES = {'about','account','bangladeshi-kitchen','fridge','kitchen-guides','login','membership','post','recipes','recover','saved','signup','contact','privacy','terms'}
 PLANS = {'bondhu','poribar'}
 TOPICS = {'recipe','membership','account','other'}
 

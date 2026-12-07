@@ -388,6 +388,131 @@ if('IntersectionObserver' in window && !reduce){
  const io = new IntersectionObserver(es => es.forEach(en => {if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}}), {rootMargin:'0px 0px -8% 0px'});
  $$('.section-head,.plates,.handi-copy,.handi-stage,.split-figure,.split-copy,.notebook,.tickets,.regions,.promise,.plans,.faqs,.guide-sec,.days').forEach(el => {if(el.getBoundingClientRect().top > innerHeight){el.classList.add('reveal');io.observe(el);}});
 }
+/* ---------- fridge finder: tick what you have, recipes sort into four piles ---------- */
+if(page === 'fridge' && window.BR_FRIDGE && $('[data-fridge]')){
+ const F = window.BR_FRIDGE, ING = F.ing, BASICS = F.basics, MINOR = new Set(F.minor), NEEDS = F.needs, SWAPS = F.swaps;
+ const GICON = Object.fromEntries(F.groups.map(g => [g[0], g[3]]));
+ const MEALS = [['', 'serves', 'Anything', 'যেকোনো'], ['B', 'flame', 'Breakfast', 'সকালের নাশতা'], ['L', 'rice', 'Lunch', 'দুপুর'], ['D', 'pot', 'Dinner', 'রাত'], ['S', 'tea', 'Snack', 'নাশতা'], ['E', 'sweet', 'Dessert', 'মিষ্টি']];
+ const QUICK = ['chicken', 'egg', 'dal', 'potato', 'shrimp', 'beef'];
+ const list = F.recipes.map(([id, g, meal, mins]) => ({r: byId.get(id), meal, mins, groups: g.split('|').map(x => x.split(','))})).filter(x => x.r);
+ const isSpice = c => ING[c] && ING[c][2] === 's';
+ const nameL = c => ING[c] ? L(E(ING[c][0]), E(ING[c][1])) : E(c);
+ const lower = c => ING[c] ? L(E(ING[c][0].toLowerCase()), E(ING[c][1])) : E(c);
+ const STATE_KEY = 'br:fridge:v1';
+ const st = {have: new Set(BASICS), spices: true, meal: '', sort: 'best', q: '', open: new Set(), shown: {}};
+ // restore: link first, then this device
+ const qs = new URLSearchParams(location.search);
+ if(qs.has('have')){st.have = new Set([...BASICS.filter(b => !(qs.get('out') || '').split(',').includes(b)), ...qs.get('have').split(',')].filter(c => ING[c]));st.meal = qs.get('meal') || '';st.sort = qs.get('sort') === 'quick' ? 'quick' : 'best';st.spices = qs.get('spices') !== '0';}
+ else {const s = store.get(STATE_KEY, null);if(s && Array.isArray(s.have)){st.have = new Set(s.have.filter(c => ING[c]));st.meal = s.meal || '';st.sort = s.sort === 'quick' ? 'quick' : 'best';st.spices = s.spices !== false;}}
+ if(!MEALS.some(m => m[0] === st.meal)) st.meal = '';
+ const spicesBox = $('#fr-spices'), qBox = $('#fr-q'), out = $('[data-fr-out]'), count = $('#fr-count'), basket = $('[data-fr-basket]'), jump = $('[data-fr-jump]');
+ spicesBox.checked = st.spices;
+ const picked = () => [...st.have].filter(c => !BASICS.includes(c) && !(st.spices && isSpice(c)));
+ const shareUrl = () => {
+  const p = new URLSearchParams(), extra = [...st.have].filter(c => !BASICS.includes(c)), gone = BASICS.filter(b => !st.have.has(b));
+  if(extra.length || gone.length){p.set('have', extra.join(','));if(gone.length) p.set('out', gone.join(','));}
+  if(st.meal) p.set('meal', st.meal);if(st.sort === 'quick') p.set('sort', 'quick');if(!st.spices) p.set('spices', '0');
+  const s = p.toString().replace(/%2C/g, ',');return location.pathname + (s ? '?' + s : '');
+ };
+ const save = () => {store.set(STATE_KEY, {have: [...st.have], meal: st.meal, sort: st.sort, spices: st.spices});history.replaceState(null, '', shareUrl());};
+
+ function meals(){
+  $('[data-fr-meals]').innerHTML = MEALS.map(([k, ic, en, bn]) => `<button type="button" class="fr-chip" data-fr-meal="${k}" aria-pressed="${st.meal === k}">${icon(ic)}${L(en, bn)}</button>`).join('');
+ }
+ function groups(){
+  const q = norm(st.q);
+  let html = '';
+  for(const [g, en, bn] of F.groups){
+   if(g === 's' && st.spices && !q) continue;
+   const codes = Object.keys(ING).filter(c => ING[c][2] === g && (!q || norm(ING[c][0] + ' ' + ING[c][1] + ' ' + ING[c][4]).includes(q))).sort((a, b) => ING[b][3] - ING[a][3]);
+   if(!codes.length) continue;
+   const limit = q || st.open.has(g) ? codes.length : 10, vis = codes.filter((c, i) => i < limit || st.have.has(c)), on = codes.filter(c => st.have.has(c)).length;
+   html += `<div class="fr-grp"><h3>${icon(GICON[g])}${L(en, bn)}${on ? `<b>${LN(on)}</b>` : ''}</h3><div class="fr-chips">`
+    + vis.map(c => `<button type="button" class="fr-chip" data-fr-ing="${c}" aria-pressed="${st.have.has(c)}"><svg class="icon fr-tick" aria-hidden="true"><use href="#i-check"/></svg>${nameL(c)}</button>`).join('') + '</div>'
+    + (vis.length < codes.length ? `<button type="button" class="fr-more" data-fr-open="${g}">${L(`Show ${codes.length - vis.length} more`, `আরও ${bnum(codes.length - vis.length)}টি দেখুন`)}</button>` : '') + '</div>';
+  }
+  $('[data-fr-groups]').innerHTML = html || `<p class="fr-nothing">${L('No ingredient by that name yet.', 'এই নামে কোনো উপকরণ নেই।')}</p>`;
+  const n = picked().length;
+  $('[data-fr-picked]').innerHTML = n ? L(`${n} picked`, `${bnum(n)}টি বাছাই`) : '';
+ }
+ function score(){
+  const own = c => st.have.has(c) || (st.spices && isSpice(c)), mine = picked(), onlyMinor = mine.every(c => MINOR.has(c)), res = [];
+  for(const x of list){
+   const uses = [], missing = [];
+   for(const grp of x.groups){const hit = grp.find(own);if(hit){if(mine.includes(hit) && !uses.includes(hit)) uses.push(hit);}else if(!grp.every(c => MINOR.has(c))) missing.push(grp);}
+   if(!uses.length) continue;
+   if(!onlyMinor && uses.every(c => MINOR.has(c))) continue;
+   const weight = uses.reduce((n, c) => n + (ING[c] && (ING[c][2] === 'p' || ING[c][2] === 'f') ? 3 : 1), 0);
+   res.push({...x, uses, missing, weight, other: !!st.meal && !x.meal.includes(st.meal)});
+  }
+  return res;
+ }
+ const canSwap = c => {if(!SWAPS[c]) return false;const n = NEEDS[c];if(!n) return true;if(!n.length) return false;return n.some(x => st.have.has(x) || (st.spices && isSpice(x)));};
+ const mins = m => m >= 120 ? L(`${Math.round(m / 60)} hr`, `${bnum(Math.round(m / 60))} ঘণ্টা`) : L(`${m} min`, `${bnum(m)} মিনিট`);
+ function fcard(x, mode){
+  let note = `<p class="fr-fit">${L('Uses your', 'লাগবে আপনার')} <b>${x.uses.map(lower).join(', ')}</b>${x.mins ? ` · ${L('about', 'প্রায়')} ${mins(x.mins)}` : ''}</p>`;
+  if(mode === 'swap'){const c = x.missing[0][0], s = SWAPS[c];note += `<p class="fr-note fr-note-swap">${icon('swap')}<span>${L(`No ${E(ING[c] ? ING[c][0].toLowerCase() : c)}? ${E(s[0])}.`, `${E(ING[c] ? ING[c][1] : c)} নেই? ${E(s[1])}।`)}</span></p>`;}
+  else if(mode !== 'ready' && x.missing.length) note += `<p class="fr-note fr-note-need">${icon('cart')}<span>${L('You’ll need', 'লাগবে')}: <b>${x.missing.map(g => g.map(lower).join(` ${L('or', 'বা')} `)).join(', ')}</b></span></p>`;
+  return card(x.r).replace(/<\/article>$/, note + '</article>');
+ }
+ const PILES = [['ready', 'check', 'Ready to Cook', 'রান্নার জন্য তৈরি', 'You have everything for these.', 'এগুলোর সবকিছু আপনার আছে।'],
+  ['swap', 'swap', 'With One Easy Swap', 'একটা সহজ বদলে', 'Missing one thing, and here’s what to use instead.', 'একটা জিনিস কম, তার বদলে কী দেবেন দেখুন।'],
+  ['one', 'cart', 'Missing Just One Thing', 'শুধু একটা জিনিস কম', 'One item short.', 'একটা জিনিস হলেই হবে।'],
+  ['shop', 'basket', 'A Quick Shop Away', 'একটু বাজার করলেই', 'A few things to pick up.', 'অল্প কিছু কিনে আনতে হবে।'],
+  ['more', 'idea', 'More Ideas', 'আরও কিছু', 'Usually made for another meal, but you have what they need, or nearly.', 'সাধারণত অন্য বেলার খাবার, তবে উপকরণ আপনার আছে বা প্রায় আছে।']];
+ const PER = 6;
+ function results(focus){
+  const mine = picked();
+  basket.hidden = !mine.length;
+  basket.innerHTML = mine.length ? `<span>${L('In your kitchen', 'আপনার রান্নাঘরে')}</span>` + mine.map(c => `<button type="button" class="fr-tag" data-fr-ing="${c}" aria-label="${E(T('Remove ' + ING[c][0], ING[c][1] + ' বাদ দিন'))}">${nameL(c)}${icon('close')}</button>`).join('') : '';
+  if(!mine.length){
+   count.innerHTML = L('Tick a main ingredient', 'একটা প্রধান উপকরণ টিক দিন');
+   out.innerHTML = `<div class="fr-empty"><span class="fr-empty-ic">${icon('fridge')}</span><h3>${L('Start with what’s in the fridge', 'ফ্রিজে যা আছে তা দিয়ে শুরু করুন')}</h3><p>${L('Tick a main ingredient on the left, or start with one of these. Your recipes appear here, sorted into what you can cook now and what needs a little help.', 'বাঁ দিকে একটা প্রধান উপকরণ টিক দিন, অথবা এগুলোর একটা দিয়ে শুরু করুন। আপনার রেসিপি এখানে আসবে, কোনটা এখনই রাঁধা যায় আর কোনটায় একটু সাহায্য লাগবে সেভাবে সাজিয়ে।')}</p><div class="fr-chips">${QUICK.map(c => `<button type="button" class="fr-chip" data-fr-ing="${c}" aria-pressed="false">${icon(GICON[ING[c][2]])}${nameL(c)}</button>`).join('')}</div></div>`;
+   jump.querySelector('[data-fr-jump-label]').innerHTML = L('See recipes', 'রেসিপি দেখুন');
+   return;
+  }
+  const all = score(), main = all.filter(x => !x.other), tm = x => x.mins || 9999;
+  const sort = st.sort === 'quick' ? (a, b) => tm(a) - tm(b) || b.weight - a.weight : (a, b) => b.weight - a.weight || a.missing.length - b.missing.length;
+  const ready = main.filter(x => !x.missing.length).sort(sort);
+  const swap = main.filter(x => x.missing.length === 1 && x.missing[0].length === 1 && canSwap(x.missing[0][0])).sort(sort);
+  const one = main.filter(x => x.missing.length === 1 && !swap.includes(x)).sort(sort);
+  const shop = main.filter(x => x.missing.length >= 2 && x.missing.length <= 4).sort(sort);
+  const more = all.filter(x => x.other && x.missing.length <= 1).sort(sort);
+  const piles = {ready, swap, one, shop, more}, total = ready.length + swap.length + one.length + shop.length;
+  const meal = MEALS.find(m => m[0] === st.meal);
+  count.innerHTML = total ? L(`<em>${total}</em> ${st.meal ? meal[2].toLowerCase() + ' ' : ''}recipes use what you have`, `আপনার যা আছে তা দিয়ে <em>${bnum(total)}</em>টি ${st.meal ? meal[3] + 'র ' : ''}রেসিপি`) : L('Nothing yet. Tick a few more things.', 'এখনো কিছু মেলেনি। আরও কয়েকটা টিক দিন।');
+  jump.querySelector('[data-fr-jump-label]').innerHTML = total ? L(`See ${total} recipes`, `${bnum(total)}টি রেসিপি দেখুন`) : L('See recipes', 'রেসিপি দেখুন');
+  out.innerHTML = PILES.filter(([k]) => piles[k].length).map(([k, ic, en, bn, de, db]) => {
+   const lst = piles[k], n = Math.min(lst.length, st.shown[k] || PER);
+   return `<section class="fr-pile k-${k}" id="pile-${k}" aria-labelledby="pile-${k}-h"><div class="fr-pile-head"><span class="fr-pile-ic">${icon(ic)}</span><div><h3 id="pile-${k}-h">${L(en, bn)}</h3><p>${L(de, db)}</p></div><span class="fr-n">${LN(lst.length)}</span></div>`
+    + `<div class="fr-grid">${lst.slice(0, n).map(x => fcard(x, k === 'more' ? 'one' : k)).join('')}</div>`
+    + (n < lst.length ? `<button type="button" class="btn btn-outline fr-show" data-fr-more="${k}">${L(`Show ${Math.min(PER, lst.length - n)} more of ${lst.length - n}`, `আরও ${bnum(Math.min(PER, lst.length - n))}টি দেখুন (বাকি ${bnum(lst.length - n)})`)}</button>` : '') + '</section>';
+  }).join('');
+  if(focus) popIn($('.fr-grid', out) || out);
+ }
+ const render = focus => {groups();results(focus);save();};
+ const toggle = c => {st.have.has(c) ? st.have.delete(c) : st.have.add(c);st.shown = {};render(true);};
+ $('[data-fridge]').addEventListener('click', e => {
+  const b = e.target.closest('button,[data-fr-jump]');if(!b) return;
+  if(b.dataset.frIng){toggle(b.dataset.frIng);if(b.classList.contains('fr-tag')) count.focus({preventScroll:true});}
+  else if(b.dataset.frMeal !== undefined){st.meal = b.dataset.frMeal;st.shown = {};meals();results(true);save();}
+  else if(b.dataset.frOpen){st.open.add(b.dataset.frOpen);groups();}
+  else if(b.dataset.frMore){const k = b.dataset.frMore, before = st.shown[k] || PER;st.shown[k] = before + PER;results();const grid = $(`#pile-${k} .fr-grid`);if(grid){const nu = [...grid.children].slice(before);nu[0]?.querySelector('h3 a')?.focus({preventScroll:true});if(!reduce) nu.forEach((c, i) => {c.style.animationDelay = i * 55 + 'ms';c.classList.add('pop');});}}
+  else if(b.dataset.frSort){st.sort = b.dataset.frSort;$$('[data-fr-sort]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));results(true);save();}
+  else if(b.hasAttribute('data-fr-reset')){st.have = new Set(BASICS);st.meal = '';st.q = '';qBox.value = '';st.spices = true;spicesBox.checked = true;st.open.clear();st.shown = {};meals();render(true);say('Fresh start. The basics are ticked.', 'নতুন করে শুরু। দরকারি জিনিসগুলো টিক দেওয়া আছে।');}
+  else if(b.hasAttribute('data-fr-share')){
+   const link = location.origin + shareUrl(), text = T('Here’s what I can cook with what’s in my fridge, from Banglar Rannaghor', 'আমার ফ্রিজে যা আছে তা দিয়ে কী রাঁধতে পারি, বাংলার রান্নাঘর থেকে');
+   if(navigator.share) navigator.share({title: document.title, text, url: link}).catch(() => {});
+   else navigator.clipboard?.writeText(link).then(() => say('Link copied. It keeps your list.', 'লিংক কপি হয়েছে। এতে আপনার তালিকা আছে।'), () => say('Couldn’t copy the link.', 'লিংক কপি করা গেল না।'));
+  }
+ });
+ qBox.addEventListener('input', () => {st.q = qBox.value;groups();});
+ spicesBox.addEventListener('change', () => {st.spices = spicesBox.checked;render(true);});
+ $$('[data-fr-sort]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.frSort === st.sort)));
+ // phones: the floating "See recipes" button steps aside once the results are on screen
+ if('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(en => jump.classList.toggle('is-off', en.isIntersecting)), {rootMargin: '0px 0px -40% 0px'}).observe($('#fr-results'));
+ meals();render();
+}
 applyLang(isBn() ? 'bn' : 'en');
 paint();
 window.BR_T = T;window.BR_L = L;
