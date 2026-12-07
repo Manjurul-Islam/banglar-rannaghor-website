@@ -47,9 +47,9 @@ $$('[data-lang-set]').forEach(b => b.addEventListener('click', () => {if(b.getAt
 
 function card(r){
  const img = r.img ? `<img src="${E(r.img)}" alt="" width="760" height="700" loading="lazy" decoding="async">` : `<svg class="dish" aria-hidden="true"><use href="#i-${CAT_ICON[r.cat] || 'bowl'}"/></svg>`;
- return `<article class="card"><a class="card-img${r.img ? '' : ' no-photo'}" href="${url(r)}" tabindex="-1" aria-hidden="true">${img}</a>`
+ return `<article class="card"><a class="card-img${r.img ? '' : ' no-photo'}" href="${url(r)}" tabindex="-1" aria-hidden="true">${img}${r.premium_preview ? `<span class="recipe-preview-badge">${icon('lock')}<span class="preview-label-full">${L('Premium preview', 'প্রিমিয়াম প্রিভিউ')}</span><span class="preview-label-short">${L('Preview', 'প্রিভিউ')}</span></span>` : ''}</a>`
   + `<button type="button" class="card-save" data-save="${E(r.id)}" aria-label="${E(T('Save ' + r.title, r.bt + ' সেভ করুন'))}" aria-pressed="${saved.has(r.id)}">${icon('save')}</button>`
-  + `<p class="card-meta">${catL(r.cat)}${r.time ? `<span class="dot" aria-hidden="true">·</span>${timeL(r.time)}` : ''}</p><h3><a href="${url(r)}">${titleL(r)}</a></h3><span class="card-sub">${L(E(r.bt), E(r.title))}</span></article>`;
+  + `<p class="card-meta">${catL(r.cat)}${r.time ? `<span class="dot" aria-hidden="true">·</span><span class="card-time">${icon('clock')}${L('Est.', 'প্রায়')} ${timeL(r.time)}</span>` : ''}</p><h3><a href="${url(r)}">${titleL(r)}</a></h3><span class="card-sub">${L(E(r.bt), E(r.title))}${r.premium_preview ? `<a class="card-plan-link" href="/membership/#premium-preview-title">${L('Preview · View plans','প্রিভিউ · প্ল্যান দেখুন')}${icon('arrow')}</a>` : ''}</span></article>`;
 }
 function popIn(box){if(reduce) return;[...box.children].forEach((c, i) => {c.style.animationDelay = Math.min(i, 12) * 55 + 'ms';c.classList.add('pop');});}
 
@@ -167,7 +167,7 @@ if(page === 'home'){
  };
  tabs.forEach(t => t.addEventListener('click', () => setMeal(t.dataset.meal, true)));setMeal(nowMeal);
  const render = r => {
-  pickBox.innerHTML = `<article class="pick-card pop"><p class="card-meta">${catL(r.cat)}${r.time ? `<span class="dot" aria-hidden="true">·</span>${timeL(r.time)}` : ''}</p><h3><a href="${url(r)}">${titleL(r)}</a></h3><span class="card-sub">${L(E(r.bt), E(r.title))}</span>`
+  pickBox.innerHTML = `<article class="pick-card pop"><p class="card-meta">${catL(r.cat)}${r.time ? `<span class="dot" aria-hidden="true">·</span><span class="card-time">${icon('clock')}${L('Est.', 'প্রায়')} ${timeL(r.time)}</span>` : ''}</p><h3><a href="${url(r)}">${titleL(r)}</a></h3><span class="card-sub">${L(E(r.bt), E(r.title))}</span>`
    + `<div class="actions"><a class="btn btn-primary" href="${url(r)}">${icon('flame')}${L('Cook this tonight', 'আজ রাতে এটাই')}</a><button type="button" class="tool-btn tool-outline" data-save="${E(r.id)}" aria-pressed="${saved.has(r.id)}">${icon('save')}</button></div></article>`;
   sync();
  };
@@ -474,7 +474,7 @@ if(page === 'fridge' && window.BR_FRIDGE && $('[data-fridge]')){
  const canSwap = c => {if(!SWAPS[c]) return false;const n = NEEDS[c];if(!n) return true;if(!n.length) return false;return n.some(x => st.have.has(x) || (st.spices && isSpice(x)));};
  const mins = m => m >= 120 ? L(`${Math.round(m / 60)} hr`, `${bnum(Math.round(m / 60))} ঘণ্টা`) : L(`${m} min`, `${bnum(m)} মিনিট`);
  function fcard(x, mode){
-  let note = `<p class="fr-fit">${L('Uses your', 'লাগবে আপনার')} <b>${x.uses.map(lower).join(', ')}</b>${x.mins ? ` · ${L('about', 'প্রায়')} ${mins(x.mins)}` : ''}</p>`;
+  let note = `<p class="fr-fit">${L('Uses your', 'লাগবে আপনার')} <b>${x.uses.map(lower).join(', ')}</b></p>`;
   if(mode === 'swap'){const c = x.missing[0][0], s = SWAPS[c];note += `<div class="fr-note fr-note-swap"><span class="fr-note-ic">${icon('swap')}</span><div><p class="fr-note-k">${L(`No ${E(ING[c] ? ING[c][0].toLowerCase() : c)}?`, `${E(ING[c] ? ING[c][1] : c)} নেই?`)}</p><p class="fr-note-v">${L(E(s[0]) + '.', E(s[1]) + '।')}</p></div></div>`;}
   else if(mode !== 'ready' && x.missing.length) note += `<div class="fr-note fr-note-need"><p class="fr-note-k">${L("You'll Need:", 'যা লাগবে:')}</p><p class="fr-need">${x.missing.map(g => `<span>${g.map(nameL).join(` ${L('or', 'বা')} `)}</span>`).join(', ')}</p></div>`;
   return card(x.r).replace(/<\/article>$/, note + '</article>');

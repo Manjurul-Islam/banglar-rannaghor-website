@@ -960,9 +960,9 @@ html[data-lang=bn] .meal-now{text-transform:none;letter-spacing:0}
 
 /* Current refinement: compact nav, footer language, paired handi actions. */
 .main-nav{gap:0}
-.main-nav a{padding-inline:8px}
-@media(max-width:1380px){.main-nav a{padding-inline:8px}}
-@media(max-width:1180px){.main-nav a{padding-inline:7px}}
+.main-nav a{padding-inline:12px}
+@media(max-width:1380px){.main-nav a{padding-inline:11px}}
+@media(max-width:1180px){.main-nav a{padding-inline:10px}}
 .footer-language{display:flex;align-items:center;gap:16px}
 .footer-language>span{display:flex;align-items:center;gap:8px}
 .footer-language .lang-switch{color:var(--ink)}
@@ -1020,6 +1020,22 @@ html[data-lang=bn] .premium-demo{letter-spacing:0;text-transform:none}
 @media(max-width:640px){.share-panel{padding:24px 20px}.share-copy{grid-template-columns:44px minmax(0,1fr);gap:14px}.share-stamp{width:44px;height:44px}.share-stamp .icon{width:22px;height:22px}.share-copy h2{font-size:28px}.share-copy .eyebrow{font-size:10px;letter-spacing:.08em}.share-controls{margin-left:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.share-controls .btn{padding-inline:10px;gap:7px}.share-controls>[data-recipe-native]{grid-column:1/-1}.premium-card{display:flex}.premium-photo{aspect-ratio:1.3;min-height:0;border-right:0;border-bottom:var(--bw) solid var(--ink)}.premium-copy{padding:24px}.premium-notice{padding:16px}.premium-grid{gap:28px}}
 @media print{.recipe-share,.premium-preview{display:none!important}}
 
+.card-time{display:inline-flex;align-items:center;gap:5px;text-transform:none;letter-spacing:0;color:var(--muted);font-size:12px;font-weight:600}
+.card-time .icon{width:15px;height:15px;stroke-width:2}
+.recipe-preview-badge{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:5px;max-width:calc(100% - 72px);min-height:30px;padding:0 9px;border:1.5px solid var(--ink);border-radius:999px;background:var(--sun);color:var(--ink);font:800 11px/1.2 var(--body);z-index:1}
+.recipe-preview-badge .icon{width:15px;height:15px;stroke-width:2}
+.preview-label-short{display:none}
+@media(max-width:640px){.recipe-preview-badge{font-size:11px;white-space:nowrap}.preview-label-full{display:none}.preview-label-short{display:inline}}
+.card-plan-link{display:flex;align-items:center;gap:6px;width:fit-content;min-height:28px;margin-top:8px;font:700 12px/1.3 var(--body);color:var(--chili-deep);text-decoration:underline;text-underline-offset:3px}
+.card-plan-link .icon{width:15px;height:15px;stroke-width:2}
+.time-disclaimer{margin-top:16px!important;max-width:58ch;font-size:13px!important;line-height:1.5;color:var(--on-dark-2)!important}
+.recipe-preview-notice{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px;padding:12px 14px;border:1px dashed rgba(255,250,241,.5);border-radius:var(--r-sm);font-size:13px;color:var(--ivory)}
+.recipe-preview-notice .icon{width:18px;height:18px;stroke-width:2}
+.recipe-preview-notice a{font-weight:700;text-decoration:underline;text-underline-offset:3px;color:var(--sun)}
+.premium-time{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+.premium-time .icon{width:17px;height:17px;stroke-width:2}
+.fr-grp:last-child{padding-bottom:24px}
+
 /* ============ fridge finder ============ */
 .fr-tool{display:grid;grid-template-columns:380px minmax(0,1fr);gap:48px;align-items:start}
 .fr-panel{position:sticky;top:calc(var(--header-h) + 24px);max-height:calc(100vh - var(--header-h) - 48px);overflow:auto;overscroll-behavior:contain;padding:28px 24px 0;border:var(--bw) solid var(--ink);border-radius:var(--r);background:var(--ivory);box-shadow:var(--lift);scrollbar-width:none}
@@ -1050,7 +1066,7 @@ html[data-lang=bn] .premium-demo{letter-spacing:0;text-transform:none}
 .fr-switch input:focus-visible+.fr-track{outline:3px solid var(--orange);outline-offset:2px}
 .fr-search{min-height:50px;margin-bottom:6px;background:var(--white)}
 .fr-search input{font-size:15px}
-.fr-grp{padding:18px 0 4px;border-top:1.5px dashed rgba(42,26,18,.22)}
+.fr-grp{padding:20px 0;border-top:1.5px dashed rgba(42,26,18,.22)}
 .fr-grp:first-child{border-top:0}
 .fr-grp h3{display:flex;align-items:center;gap:8px;margin-bottom:12px;font:700 15px/1.2 var(--body)}
 .fr-grp h3 .icon{width:20px;height:20px;color:var(--chili);stroke-width:2}

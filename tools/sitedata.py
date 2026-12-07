@@ -145,4 +145,5 @@ def load():
         x['terms'] = terms(x['title'], x['d'].get('ingredients', [])) + ' ' + x['bt']
         y = x['d'].get('yield', '')
         x['yield'] = ', '.join(y) if isinstance(y, list) else (y or '')
-    return out, content['guides']
+    from recipe_meta import enrich
+    return enrich(out), content['guides']

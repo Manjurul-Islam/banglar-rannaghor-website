@@ -235,7 +235,7 @@ def build():
         g = '|'.join(x for x in g.split('|') if all(c in ing for c in x.split(',')))
         if not g: continue
         t = times.get(r['slug'], [0, 0])
-        out.append([r['id'], g, meals.get(r['slug']) or guess_meal(r['title']), t[0] or minutes(r['time'])])
+        out.append([r['id'], g, meals.get(r['slug']) or guess_meal(r['title']), r['time_minutes']])
     swaps = {c: [v[0], SWAP_BN[c][0], v[1], SWAP_BN[c][1]] for c, v in src['s'].items() if c in SWAP_BN and c not in ('chickpeas', 'chanadal', 'otherdal', 'salmon')}
     data = {'groups': GROUPS, 'basics': BASICS, 'minor': MINOR, 'needs': NEEDS, 'ing': ing, 'swaps': swaps, 'recipes': out}
     (P / 'fridge.js').write_text('window.BR_FRIDGE = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')

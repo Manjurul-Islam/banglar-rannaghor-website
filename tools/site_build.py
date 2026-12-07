@@ -94,10 +94,12 @@ def page_hero(h_en, h_bn, lede_en='', lede_bn='', crumbs=(), eyebrow=None, badge
 def card(r, lazy=True):
     img = (f'<img src="{E(r["img"])}" alt="" width="760" height="700"' + (' loading="lazy" decoding="async"' if lazy else '') + '>') if r['img'] \
         else icon(CAT_ICON.get(r['cat'], 'bowl'), 'dish')
-    meta = cat(r['cat']) + (f'<span class="dot" aria-hidden="true">·</span>{tm(r["time"])}' if r['time'] else '')
-    return (f'<article class="card"><a class="card-img{"" if r["img"] else " no-photo"}" href="{url(r)}" tabindex="-1" aria-hidden="true">{img}</a>'
+    meta = cat(r['cat']) + f'<span class="dot" aria-hidden="true">·</span><span class="card-time">{icon("clock")}{L("Est.", "প্রায়")} {tm(r["time"])}</span>'
+    preview = (f'<span class="recipe-preview-badge">{icon("lock")}<span class="preview-label-full">{L("Premium preview", "প্রিমিয়াম প্রিভিউ")}</span><span class="preview-label-short">{L("Preview", "প্রিভিউ")}</span></span>' if r['premium_preview'] else '')
+    plan_link = (f'<a class="card-plan-link" href="/membership/#premium-preview-title">{L("Preview · View plans", "প্রিভিউ · প্ল্যান দেখুন")}{icon("arrow")}</a>' if r['premium_preview'] else '')
+    return (f'<article class="card"><a class="card-img{"" if r["img"] else " no-photo"}" href="{url(r)}" tabindex="-1" aria-hidden="true">{img}{preview}</a>'
             f'<button type="button" class="card-save" data-save="{E(r["id"])}" {A("aria-label", "Save " + r["title"], r["bt"] + " সেভ করুন")} aria-pressed="false">{icon("save")}</button>'
-            f'<p class="card-meta">{meta}</p><h3><a href="{url(r)}">{tl(r)}</a></h3><span class="card-sub">{L(E(r["bt"]), E(r["title"]))}</span></article>')
+            f'<p class="card-meta">{meta}</p><h3><a href="{url(r)}">{tl(r)}</a></h3><span class="card-sub">{L(E(r["bt"]), E(r["title"]))}{plan_link}</span></article>')
 
 
 def find(*words, n=1, need_img=True):
@@ -133,7 +135,7 @@ def meals(r):
 
 def write_data():
     pub = [dict(id=r['id'], slug=r['slug'], title=r['title'], bt=r['bt'], cat=r['cat'], img=r['img'], time=r['time'],
-                featured=r['featured'], terms=r['terms'], steps=len(r['d'].get('steps', [])), m=meals(r)) for r in RECIPES]
+                featured=r['featured'], premium_preview=r['premium_preview'], time_minutes=r['time_minutes'], time_basis=r['time_basis'], terms=r['terms'], steps=len(r['d'].get('steps', [])), m=meals(r)) for r in RECIPES]
     labels = {k: [v, CAT_BN[k]] for k, v in LABEL.items()}
     (P / 'recipes.js').write_text('window.BR_RECIPES = ' + json.dumps(pub, ensure_ascii=False, separators=(',', ':')) + ';\n'
                                   'window.BR_LABELS = ' + json.dumps(labels, ensure_ascii=False) + ';\n'
@@ -214,7 +216,7 @@ def home():
         act = ' is-active' if on else ''
         label = A('aria-label', 'Open the ' + r['title'] + ' recipe', tl_plain(r) + ' রেসিপি খুলুন')
         hero_imgs += f'<a class="hero-slide{act}" href="{url(r)}" tabindex="{tab}"{hidden} {label}><img src="{r["img"]}" alt="{E(alt)}" width="1080" height="1080" {load}></a>'
-        hero_notes += f'<span class="note-slide{act}"{hidden}><a href="{url(r)}" tabindex="{tab}"><strong>{L(*nm)}</strong></a><span class="note-meta">{L(*meta)}</span></span>'
+        hero_notes += f'<span class="note-slide{act}"{hidden}><a href="{url(r)}" tabindex="{tab}"><strong>{L(*nm)}</strong></a><span class="note-meta">{L(*meta)} · {L("Est.", "প্রায়")} {tm(r["time"])}</span></span>'
     now_l = L('now', 'এখন')
     meal_tabs = ''.join(f'<button type="button" class="meal-tab" data-meal="{k}" aria-pressed="false">{icon(ic)}{L(en, bn)}<span class="meal-now">{now_l}</span></button>' for k, ic, en, bn in MEALS)
     body = f'''{defs}
@@ -328,7 +330,7 @@ def recipe_page(r):
     line = lambda s: E(re.sub(r'\s*\(?\s*https?://\S+?\s*\)?(?=\s|$)', '', str(s)).replace('—', ', ').strip())
     desc = d.get('description', '')
     if len(desc) > 240: desc = desc[:240].rsplit(' ', 1)[0] + '…'
-    facts = [('clock', ('Total time', 'মোট সময়'), tm(r['time'])), ('serves', ('Makes', 'পরিমাণ'), E(r['yield'])),
+    facts = [('clock', ('Estimated time', 'আনুমানিক সময়'), tm(r['time'])), ('serves', ('Makes', 'পরিমাণ'), E(r['yield'])),
              ('basket', ('Ingredients', 'উপকরণ'), L(str(len(ings)), num(len(ings)))), ('steps', ('Steps', 'ধাপ'), L(str(len(steps)), num(len(steps))))]
     facts_html = ''.join(f'<div class="fact">{icon(ic)}<dt>{L(*k)}</dt><dd>{v}</dd></div>' for ic, k, v in facts if v)
     photo = (f'<figure class="recipe-photo"><div class="arch arch-photo arch-light"><img src="{E(r["img"])}" alt="{E(r["title"])}" width="760" height="760" fetchpriority="high"></div>'
@@ -351,6 +353,8 @@ def recipe_page(r):
   <h1>{tl(r)}</h1><p class="recipe-sub">{L(E(r['bt']), E(r['title']))}</p>
   {f'<p class="lede">{E(desc)}</p>' if desc else ''}
   <dl class="facts">{facts_html}</dl>
+  <p class="time-disclaimer">{L('Time is approximate. Where no source time is available, the estimate uses the recipe steps or dish category. Resting, chilling and batch size can change the total.', 'সময় আনুমানিক। মূল সময় না থাকলে রান্নার ধাপ বা খাবারের ধরন থেকে হিসাব করা হয়েছে। বিশ্রাম, ঠান্ডা করা ও পরিমাণ অনুযায়ী সময় বদলাতে পারে।')}</p>
+  {f'<p class="recipe-preview-notice">{icon("lock")}{L("Premium card preview. This recipe is free.", "প্রিমিয়াম কার্ডের প্রিভিউ। এই রেসিপিটি ফ্রি।")} <a href="/membership/#premium-preview-title">{L("View plans", "প্ল্যান দেখুন")}</a></p>' if r['premium_preview'] else ''}
   <div class="actions recipe-actions"><a class="btn btn-sun" href="#recipe-card">{L('Jump to recipe', 'রেসিপিতে যান')}{icon('down')}</a><button class="btn btn-light" id="start-cook" type="button">{icon('flame')}<span data-cook-label>{L('Start cooking', 'রান্না শুরু করুন')}</span></button><button class="btn btn-ghost-light" data-save="{E(r['id'])}" type="button">{icon('save')}<span data-save-label>{L('Save', 'সেভ')}</span></button><button class="tool-btn tool-outline tool-light" id="print-recipe" type="button" {A('aria-label', 'Print recipe', 'রেসিপি প্রিন্ট করুন')}>{icon('print')}</button></div>
  </div>
  {photo}
@@ -477,7 +481,7 @@ def membership():
     premium_cards = ''
     for r in chosen:
         short_title = {'kacchi-biryani':'Kacchi Biryani','chicken-tikka-biryani':'Chicken Tikka Biryani','comillar-mini-rasmalai':'Comilla’s Mini Rasmalai'}[r['slug']]
-        premium_cards += f'''<article class="premium-card"><div class="premium-photo"><img src="{E(r['img'])}" alt="" width="760" height="620" loading="lazy"><span class="premium-badge">{icon('lock')}{L('Members only', 'শুধু সদস্যদের জন্য')}</span><span class="premium-demo">{L('Card preview', 'কার্ডের প্রিভিউ')}</span></div><div class="premium-copy"><p class="eyebrow">{cat(r['cat'])}</p><h3>{L(E(short_title), E(r["bt"]))}</h3><p class="premium-subtitle">{L(E(r['bt']), E(short_title))}</p><div class="premium-card-foot"><a class="btn btn-primary" href="#membership-plans">{icon('lock')}{L('View membership plans', 'মেম্বারশিপ প্ল্যান দেখুন')}</a><a class="premium-public" href="/post/{E(r['slug'])}/">{L('Read the free recipe', 'ফ্রি রেসিপিটি পড়ুন')}{icon('arrow')}</a></div></div></article>'''
+        premium_cards += f'''<article class="premium-card"><div class="premium-photo"><img src="{E(r['img'])}" alt="" width="760" height="620" loading="lazy"><span class="premium-badge">{icon('lock')}{L('Members only', 'শুধু সদস্যদের জন্য')}</span><span class="premium-demo">{L('Card preview', 'কার্ডের প্রিভিউ')}</span></div><div class="premium-copy"><p class="eyebrow">{cat(r['cat'])}</p><p class="premium-time">{icon("clock")}{L("Est.", "প্রায়")} {tm(r["time"])}</p><h3>{L(E(short_title), E(r["bt"]))}</h3><p class="premium-subtitle">{L(E(r['bt']), E(short_title))}</p><div class="premium-card-foot"><a class="btn btn-primary" href="#membership-plans">{icon('lock')}{L('View membership plans', 'মেম্বারশিপ প্ল্যান দেখুন')}</a><a class="premium-public" href="/post/{E(r['slug'])}/">{L('Read the free recipe', 'ফ্রি রেসিপিটি পড়ুন')}{icon('arrow')}</a></div></div></article>'''
     cards = '' 
     for key, name, bn, price, per, perks, hot in PLANS:
         cards += (f'<article class="plan{" plan-hot" if hot else ""}" data-plan-card="{key}">' + (sticker('heart', 'Most<br>loved', 'সবার<br>প্রিয়', 'st-plan') if hot else '')
