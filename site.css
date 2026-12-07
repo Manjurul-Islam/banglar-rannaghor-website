@@ -1038,7 +1038,9 @@ html[data-lang=bn] .premium-demo{letter-spacing:0;text-transform:none}
 .fr-chip[aria-pressed=true] .fr-tick{display:block}
 .fr-meals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .fr-meals .fr-chip{justify-content:center;padding:0 8px}
-.fr-switch{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:start;margin:0 0 16px;padding:12px 14px;border-radius:var(--r-sm);background:var(--sky);font-size:14px;line-height:1.4;font-weight:600;cursor:pointer}
+.fr-switch{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:12px;align-items:center;margin:0 0 16px;padding:12px 14px;border-radius:var(--r-sm);background:var(--sky);font-size:14px;line-height:1.4;font-weight:600;cursor:pointer}
+.fr-switch>.fr-track{grid-column:2;grid-row:1;margin-top:0}
+.fr-switch>span:last-child{grid-column:1;grid-row:1}
 .fr-switch small{display:block;margin-top:2px;font-weight:500;color:var(--muted)}
 .fr-switch input{position:absolute;opacity:0;pointer-events:none}
 .fr-track{position:relative;width:46px;height:26px;margin-top:1px;border:1.5px solid var(--ink);border-radius:999px;background:var(--white);transition:background .25s}
