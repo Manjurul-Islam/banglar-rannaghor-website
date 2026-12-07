@@ -60,6 +60,15 @@ def tm(s): return L(E(s), time_bn(s)) if s else ''
 
 def write(path, page, title, title_bn, description, body, attrs=''):
     html = head(title, description, page, title_bn)
+    if page == 'recipe':
+        from urllib.parse import urljoin
+        r = BY_SLUG[path.split('/')[1]]
+        public_url = 'https://banglar-rannaghor.vercel.app/' + path.removesuffix('index.html')
+        tags = f'<link rel="canonical" href="{E(public_url)}"><meta property="og:type" content="article"><meta property="og:site_name" content="Banglar Rannaghor"><meta property="og:url" content="{E(public_url)}"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(description)}">'
+        if r['img']:
+            image_url = urljoin('https://banglar-rannaghor.vercel.app', r['img'])
+            tags += f'<meta property="og:image" content="{E(image_url)}"><meta property="og:image:alt" content="{E(title)}"><meta name="twitter:card" content="summary_large_image">'
+        html = html.replace('</head>', tags + '\n</head>')
     if attrs: html = html.replace(f'<body data-page="{page}">', f'<body data-page="{page}" {attrs}>')
     out = P / path; out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(apply_titles(html + header(page) + body + footer()), encoding='utf-8'); PAGES.append(path)
@@ -312,6 +321,8 @@ def recipes_index():
 
 
 # ------------------------------------------------------------------ recipe detail
+from urllib.parse import quote
+
 def recipe_page(r):
     d = r['d']; ings, steps = d.get('ingredients', []), d.get('steps', [])
     line = lambda s: E(re.sub(r'\s*\(?\s*https?://\S+?\s*\)?(?=\s|$)', '', str(s)).replace('—', ', ').strip())
@@ -348,6 +359,17 @@ def recipe_page(r):
  <aside class="ingredient-panel" aria-labelledby="ingredients"><div class="panel-head"><h2 id="ingredients">{L('Ingredients', 'উপকরণ')}</h2><output id="prep-count"></output></div>{note}<ul class="ingredient-list">{ing}</ul><button type="button" class="link-arrow" id="reset-ingredients">{icon('close')}{L('Uncheck all', 'সব টিক তুলে দিন')}</button></aside>
  <section class="method" aria-labelledby="method"><div class="panel-head"><h2 id="method">{L('Method', 'রান্নার ধাপ')}</h2><button type="button" class="btn btn-sun btn-sm" data-cook-shortcut>{icon('flame')}{L('Cook mode', 'রান্নার মোড')}</button></div><ol class="step-list">{method}</ol></section>
 </div>
+
+<section class="recipe-share wrap" aria-labelledby="recipe-share-title" data-recipe-share data-share-title="{E(r['title'])}" data-share-title-bn="{E(r['bt'])}" data-share-path="/post/{E(r['slug'])}/">
+ <div class="share-panel"><div class="share-copy"><span class="share-stamp" aria-hidden="true">{icon('share')}</span><div><p class="eyebrow">{L('From your kitchen to theirs', 'আপনার রান্নাঘর থেকে সবার কাছে')}</p><h2 id="recipe-share-title">{L('Good Food Is Better <em>Shared</em>', 'ভালো খাবার <em>ভাগ করে নিন</em>')}</h2><p>{L('Send this recipe to someone you’d love to cook with.', 'যার সাথে রাঁধতে চান, তাকে রেসিপিটা পাঠিয়ে দিন।')}</p></div></div>
+ <div class="share-controls" role="group" {A('aria-label', 'Share this recipe', 'রেসিপিটি শেয়ার করুন')}>
+  <a class="btn btn-outline recipe-social" data-recipe-social="facebook" target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/sharer/sharer.php?u={quote('https://banglar-rannaghor.vercel.app/post/' + r['slug'] + '/', safe='')}">{icon('facebook')}Facebook</a>
+  <a class="btn btn-outline recipe-social" data-recipe-social="whatsapp" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text={quote(r['title'] + ' https://banglar-rannaghor.vercel.app/post/' + r['slug'] + '/', safe='')}">{icon('whatsapp')}WhatsApp</a>
+  <a class="btn btn-outline recipe-social" data-recipe-social="pinterest" target="_blank" rel="noopener noreferrer" href="https://pinterest.com/pin/create/button/?url={quote('https://banglar-rannaghor.vercel.app/post/' + r['slug'] + '/', safe='')}&amp;description={quote(r['title'], safe='')}{'&amp;media=' + quote('https://banglar-rannaghor.vercel.app' + r['img'], safe='') if r['img'] else ''}">{icon('pinterest')}Pinterest</a>
+  <button class="btn btn-outline" type="button" data-recipe-copy>{icon('link')}<span>{L('Copy link', 'লিংক কপি')}</span></button>
+  <button class="btn btn-primary" type="button" data-recipe-native hidden>{icon('share')}{L('More', 'আরও')}</button>
+ </div><p class="sr-only" data-recipe-share-status role="status" aria-live="polite"></p></div>
+</section>
 </article>
 {f'<section class="section related"><div class="wrap"><div class="section-head"><h2>{L("More <em>" + E(LABEL.get(r["cat"], r["cat"]).lower()) + "</em>", "আরও <em>" + CAT_BN.get(r["cat"], "") + "</em>")}</h2><a class="link-arrow" href="/recipes/?category={E(r["cat"])}">{L("See all", "সব দেখুন")}{icon("arrow")}</a></div><div class="recipe-grid">{"".join(card(x) for x in related)}</div></div></section>' if related else ''}
 {cook}'''
@@ -451,7 +473,12 @@ def about():
 
 
 def membership():
-    cards = ''
+    chosen = [next(r for r in RECIPES if r['slug'] == slug) for slug in ['kacchi-biryani', 'chicken-tikka-biryani', 'comillar-mini-rasmalai']]
+    premium_cards = ''
+    for r in chosen:
+        short_title = {'kacchi-biryani':'Kacchi Biryani','chicken-tikka-biryani':'Chicken Tikka Biryani','comillar-mini-rasmalai':'Comilla’s Mini Rasmalai'}[r['slug']]
+        premium_cards += f'''<article class="premium-card"><div class="premium-photo"><img src="{E(r['img'])}" alt="" width="760" height="620" loading="lazy"><span class="premium-badge">{icon('lock')}{L('Members only', 'শুধু সদস্যদের জন্য')}</span><span class="premium-demo">{L('Card preview', 'কার্ডের প্রিভিউ')}</span></div><div class="premium-copy"><p class="eyebrow">{cat(r['cat'])}</p><h3>{L(E(short_title), E(r["bt"]))}</h3><p class="premium-subtitle">{L(E(r['bt']), E(short_title))}</p><div class="premium-card-foot"><a class="btn btn-primary" href="#membership-plans">{icon('lock')}{L('View membership plans', 'মেম্বারশিপ প্ল্যান দেখুন')}</a><a class="premium-public" href="/post/{E(r['slug'])}/">{L('Read the free recipe', 'ফ্রি রেসিপিটি পড়ুন')}{icon('arrow')}</a></div></div></article>'''
+    cards = '' 
     for key, name, bn, price, per, perks, hot in PLANS:
         cards += (f'<article class="plan{" plan-hot" if hot else ""}" data-plan-card="{key}">' + (sticker('heart', 'Most<br>loved', 'সবার<br>প্রিয়', 'st-plan') if hot else '')
                   + (f'<p class="plan-tag plan-tag-hot">{icon("star")}{L("Yearly · best value", "বার্ষিক · সেরা দাম")}</p>' if hot else f'<p class="plan-tag">{icon("clock")}{L("Monthly", "মাসিক")}</p>') + f'<h2>{L(name, bn)}</h2><p class="plan-price">{price}<small> / {L(*per)}</small></p><ul class="ticks">'
@@ -465,10 +492,15 @@ def membership():
                      [(None, 'Membership', 'মেম্বারশিপ')], ('Membership', 'মেম্বারশিপ'), ('star', 'From<br>CA$4.99', 'শুরু<br>CA$4.99')) + f'''
 <section class="section section-tight"><div class="wrap">
  <div class="member-status" data-membership-status hidden></div>
- <div class="plans">{cards}</div>
+ <div class="plans" id="membership-plans">{cards}</div>
  <p class="fine center">{L('Prices in Canadian dollars. Choosing a plan reserves it; no payment is taken yet.', 'দাম কানাডিয়ান ডলারে। প্ল্যান বাছলে তা রিজার্ভ হয়; এখনো কোনো পেমেন্ট নেওয়া হয় না।')}</p>
 </div></section>
-<section class="section band band-paper2 scallop"><div class="wrap faq-wrap"><div class="section-head stack"><h2>{L('Good <em>questions</em>', 'ভালো <em>প্রশ্ন</em>')}</h2><p>{L('Still unsure? <a href="/contact/">Ask us</a>.', 'এখনো দ্বিধা? <a href="/contact/">আমাদের জিজ্ঞেস করুন</a>।')}</p></div><div class="faqs">{faq_html}</div></div></section>'''
+<section class="section premium-preview band band-paper2 scallop" aria-labelledby="premium-preview-title"><div class="wrap">
+ <div class="section-head"><div><p class="eyebrow">{icon('idea')}{L('Design preview', 'ডিজাইন প্রিভিউ')}</p><h2 id="premium-preview-title">{L('A Look at <em>Members-Only Recipes</em>', 'সদস্যদের রেসিপি <em>যেমন দেখাবে</em>')}</h2></div><p>{L('A preview of the premium card design. These sample dishes are still free to read and cook.', 'প্রিমিয়াম কার্ডের ডিজাইন প্রিভিউ। নমুনার এই রেসিপিগুলো এখনো ফ্রি পড়তে ও রাঁধতে পারবেন।')}</p></div>
+ <div class="premium-grid">{premium_cards}</div>
+ <div class="premium-notice">{icon('idea')}<p>{L('Preview only. No recipe is locked and choosing a plan reserves it, without taking payment.', 'শুধু প্রিভিউ। কোনো রেসিপি লক করা নেই। প্ল্যান বাছলে শুধু রিজার্ভ হয়, কোনো পেমেন্ট নেওয়া হয় না।')}</p></div>
+</div></section>
+<section class="section"><div class="wrap faq-wrap"><div class="section-head stack"><h2>{L('Good <em>questions</em>', 'ভালো <em>প্রশ্ন</em>')}</h2><p>{L('Still unsure? <a href="/contact/">Ask us</a>.', 'এখনো দ্বিধা? <a href="/contact/">আমাদের জিজ্ঞেস করুন</a>।')}</p></div><div class="faqs">{faq_html}</div></div></section>'''
     write('membership/index.html', 'membership', 'Membership', 'মেম্বারশিপ', 'Friend and Family memberships: full-length cooking videos, test-kitchen notes and seasonal collections.', body)
 
 

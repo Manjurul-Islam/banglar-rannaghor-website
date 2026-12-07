@@ -5,7 +5,7 @@ import json
 from html import escape as E
 from i18n import L, A
 
-V = '37'
+V = '38'
 YOUTUBE = 'https://www.youtube.com/channel/UCcf99XTO-KPPAGs03HcNXdA'
 INSTAGRAM = 'https://www.instagram.com/banglarrannaghor/'
 

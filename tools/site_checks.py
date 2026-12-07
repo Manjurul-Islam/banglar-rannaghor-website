@@ -6,7 +6,8 @@ from pathlib import Path
 from urllib.parse import quote
 
 P = Path(__file__).resolve().parents[1]
-ALLOWED_HOSTS = {'www.youtube.com', 'www.instagram.com', 'www.w3.org'}
+# Official outbound share composers and this deployment's canonical recipe URLs.
+ALLOWED_HOSTS = {'www.youtube.com', 'www.instagram.com', 'www.w3.org', 'www.facebook.com', 'wa.me', 'pinterest.com', 'banglar-rannaghor.vercel.app'}
 API = {'/api/login', '/api/logout', '/api/password', '/api/recover', '/api/signup'}
 
 

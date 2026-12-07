@@ -17,6 +17,7 @@ ICONS = {
     'key': 'Key01Icon', 'mail': 'Mail01Icon', 'check': 'Tick02Icon', 'print': 'PrinterIcon', 'play': 'PlayIcon',
     'star': 'StarIcon', 'heart': 'FavouriteIcon', 'clock': 'Clock01Icon', 'pin': 'Location01Icon',
     'youtube': 'YoutubeIcon', 'instagram': 'InstagramIcon',
+    'lock': 'LockKeyholeIcon', 'facebook': 'Facebook01Icon', 'whatsapp': 'WhatsappIcon', 'pinterest': 'PinterestIcon',
     # sections and actions
     'cookbook': 'CookBookIcon',       # Recipes nav
     'pot': 'CookingPotIcon',          # Bangladeshi kitchen nav, dinner

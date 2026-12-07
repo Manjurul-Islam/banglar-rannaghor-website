@@ -537,6 +537,34 @@ if(page === 'fridge' && window.BR_FRIDGE && $('[data-fridge]')){
  if('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(en => jump.classList.toggle('is-off', en.isIntersecting)), {rootMargin: '0px 0px -40% 0px'}).observe($('#fr-results'));
  meals();render();
 }
+/* ---------- Individual recipe sharing: no third-party scripts or automatic posts ---------- */
+const shareBox = $('[data-recipe-share]');
+if(shareBox){
+ const publicUrl = 'https://banglar-rannaghor.vercel.app' + shareBox.dataset.sharePath;
+ const title = () => T(shareBox.dataset.shareTitle,shareBox.dataset.shareTitleBn);
+ const status = $('[data-recipe-share-status]',shareBox);
+ const updateSocial = () => {
+  const links = {
+   facebook:'https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(publicUrl),
+   whatsapp:'https://wa.me/?text='+encodeURIComponent(title()+' '+publicUrl),
+   pinterest:'https://pinterest.com/pin/create/button/?url='+encodeURIComponent(publicUrl)+'&description='+encodeURIComponent(title())
+  };
+  const image = $('.recipe-photo img');
+  if(image) links.pinterest += '&media='+encodeURIComponent(new URL(image.getAttribute('src'), 'https://banglar-rannaghor.vercel.app').href);
+  $$('[data-recipe-social]',shareBox).forEach(a=>a.href=links[a.dataset.recipeSocial]);
+ };
+ updateSocial();addEventListener('br:lang',updateSocial);
+ $('[data-recipe-copy]',shareBox).addEventListener('click',async()=>{
+  try{if(!navigator.clipboard) throw new Error('clipboard unavailable');await navigator.clipboard.writeText(publicUrl);status.textContent=T('Recipe link copied.','রেসিপির লিংক কপি হয়েছে।');say('Recipe link copied.','রেসিপির লিংক কপি হয়েছে।');}
+  catch{status.textContent=T('Copy this recipe link: ','রেসিপির লিংক কপি করুন: ')+publicUrl;status.classList.remove('sr-only');status.classList.add('share-copy-fallback');}
+ });
+ const native = $('[data-recipe-native]',shareBox);
+ if(navigator.share){native.hidden=false;native.addEventListener('click',async()=>{
+  try{await navigator.share({title:title(),text:title(),url:publicUrl});}
+  catch(e){if(e.name!=='AbortError') say('Sharing could not open. Try a social button or copy the link.','শেয়ার খোলা যায়নি। নিচের বোতাম বা লিংক কপি ব্যবহার করুন।');}
+ });}
+}
+
 applyLang(isBn() ? 'bn' : 'en');
 paint();
 window.BR_T = T;window.BR_L = L;

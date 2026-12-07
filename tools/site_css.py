@@ -997,6 +997,51 @@ CSS += r'''
 .handi-open-fridge .icon{width:20px;height:20px;stroke-width:2}
 @media(max-width:640px){.foot-bottom{gap:16px;padding-block:24px}.handi-actions{gap:10px}.handi-actions .crack-face{padding-right:12px}.handi-open-fridge{padding-inline:12px}}
 @media(max-width:374px){.handi-actions{gap:8px}.handi-actions .crack-face{font-size:13px;gap:6px;padding-right:10px}.handi-actions .crack-face .icon{width:30px;height:30px}.handi-open-fridge{font-size:13px;padding-inline:10px;gap:6px}}
+/* ============ membership preview + recipe sharing ============ */
+#membership-plans{scroll-margin-top:calc(var(--header-h) + 32px)}
+.premium-preview .section-head .eyebrow{display:flex;align-items:center;gap:8px}
+.premium-preview .section-head .eyebrow .icon{width:18px;height:18px;stroke-width:2}
+.premium-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.premium-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:var(--bw) solid var(--ink);border-radius:var(--r);background:var(--ivory);box-shadow:var(--lift);transition:transform .4s var(--ease),box-shadow .4s var(--ease)}
+@media(hover:hover){.premium-card:hover{transform:translateY(-4px);box-shadow:var(--lift-lg)}}
+.premium-photo{position:relative;aspect-ratio:1.3;overflow:hidden;border-bottom:var(--bw) solid var(--ink);background:var(--clay)}
+.premium-photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease)}
+.premium-photo::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgba(42,26,18,.72));pointer-events:none}
+.premium-badge{position:absolute;top:14px;left:14px;z-index:1;display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 12px;border:1.5px solid var(--ink);border-radius:999px;background:var(--sun);color:var(--ink);font-size:13px;font-weight:800}
+.premium-badge .icon{width:17px;height:17px;stroke-width:2}
+.premium-demo{position:absolute;bottom:16px;left:20px;z-index:1;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ivory)}
+html[data-lang=bn] .premium-demo{letter-spacing:0;text-transform:none}
+.premium-copy{display:flex;flex-direction:column;flex:1;gap:12px;padding:24px}
+.premium-copy .eyebrow{margin:0;font-size:12px;color:var(--chili-deep)}
+.premium-copy h3{font-size:26px;line-height:1.2}
+.premium-subtitle{font-size:15px;line-height:1.5;color:var(--muted)}
+.premium-card-foot{display:grid;justify-items:stretch;gap:16px;margin-top:auto;padding-top:12px}
+.premium-card-foot .btn{font-size:14px;padding-inline:12px;min-height:48px}
+.premium-card-foot .icon{width:18px;height:18px;stroke-width:2}
+.premium-public{display:flex;align-items:center;justify-content:center;gap:8px;min-height:32px;color:var(--chili-deep);font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.premium-notice{display:flex;align-items:flex-start;gap:12px;margin-top:32px;padding:18px 20px;border:1.5px dashed var(--ink);border-radius:var(--r);background:var(--ivory);font-size:14px;line-height:1.5;color:var(--muted)}
+.premium-notice .icon{width:22px;height:22px;stroke-width:2;color:var(--ink)}
+.recipe-share{padding-bottom:var(--sec)}
+.share-copy-fallback{margin-top:16px;overflow-wrap:anywhere;font-size:14px;color:var(--chili-deep)}
+.share-panel{position:relative;padding:32px;border:var(--bw) solid var(--ink);border-radius:var(--r);background:var(--paper-2);box-shadow:var(--lift)}
+.share-copy{display:grid;grid-template-columns:56px minmax(0,1fr);gap:20px;align-items:start}
+.share-stamp{display:grid;place-items:center;width:56px;height:56px;border:var(--bw) solid var(--ink);border-radius:50%;background:var(--sun)}
+.share-stamp .icon{width:26px;height:26px;stroke-width:2}
+.share-copy .eyebrow{margin:0 0 10px}
+.share-copy h2{font-size:36px;line-height:1.15}
+.share-copy h2+p{margin-top:12px;font-size:16px;line-height:1.5;color:var(--muted)}
+.share-controls{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 0 76px}
+.share-controls .btn{min-height:48px;font-size:14px;padding-inline:18px;background:var(--ivory)}
+.share-controls .btn-primary{background:var(--chili)}
+.share-controls .icon{width:20px;height:20px;stroke-width:2}
+.share-controls [data-recipe-social=facebook] .icon{color:#1753a2}
+.share-controls [data-recipe-social=whatsapp] .icon{color:#176b3b}
+.share-controls [data-recipe-social=pinterest] .icon{color:var(--chili-deep)}
+@media(max-width:1120px){.premium-grid{gap:20px}.premium-copy{padding:20px}.premium-copy h3{font-size:23px}}
+@media(max-width:860px){.premium-grid{grid-template-columns:minmax(0,1fr);gap:24px}.premium-card{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr)}.premium-photo{aspect-ratio:auto;border-bottom:0;border-right:var(--bw) solid var(--ink);min-height:300px}.premium-copy h3{font-size:26px}}
+@media(max-width:640px){.share-panel{padding:24px 20px}.share-copy{grid-template-columns:44px minmax(0,1fr);gap:14px}.share-stamp{width:44px;height:44px}.share-stamp .icon{width:22px;height:22px}.share-copy h2{font-size:28px}.share-copy .eyebrow{font-size:10px;letter-spacing:.08em}.share-controls{margin-left:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.share-controls .btn{padding-inline:10px;gap:7px}.share-controls>[data-recipe-native]{grid-column:1/-1}.premium-card{display:flex}.premium-photo{aspect-ratio:1.3;min-height:0;border-right:0;border-bottom:var(--bw) solid var(--ink)}.premium-copy{padding:24px}.premium-notice{padding:16px}.premium-grid{gap:28px}}
+@media print{.recipe-share,.premium-preview{display:none!important}}
+
 /* ============ fridge finder ============ */
 .fr-tool{display:grid;grid-template-columns:380px minmax(0,1fr);gap:48px;align-items:start}
 .fr-panel{position:sticky;top:calc(var(--header-h) + 24px);max-height:calc(100vh - var(--header-h) - 48px);overflow:auto;overscroll-behavior:contain;padding:28px 24px 0;border:var(--bw) solid var(--ink);border-radius:var(--r);background:var(--ivory);box-shadow:var(--lift);scrollbar-width:none}
