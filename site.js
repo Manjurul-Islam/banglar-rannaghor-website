@@ -251,10 +251,21 @@ if(hs){
 
 /* ---------- handi: hammer follows the pointer, swings on press ---------- */
 const hammerStage = $('.handi-stage');
-if(hammerStage){const stage = hammerStage;
- stage.addEventListener('pointermove', e => {if(e.pointerType !== 'mouse') return;const r = stage.getBoundingClientRect();stage.classList.add('has-hammer');stage.style.setProperty('--hx', (e.clientX - r.left) + 'px');stage.style.setProperty('--hy', (e.clientY - r.top) + 'px');});
- stage.addEventListener('pointerleave', () => {stage.classList.remove('has-hammer');stage.style.removeProperty('--hx');stage.style.removeProperty('--hy');});
- stage.addEventListener('pointerdown', () => {if(reduce) return;stage.classList.remove('is-swing');void stage.offsetWidth;stage.classList.add('is-swing');setTimeout(() => stage.classList.remove('is-swing'), 420);});
+if(hammerStage){
+ const stage = hammerStage, hammer = $('.handi-hammer', stage), swing = $('.hammer-swing', stage);
+ let x = 0, y = 0, frame = 0, swingAnim = null;
+ // one style write per frame, composited transform only
+ const paint = () => {frame = 0;const r = stage.getBoundingClientRect();hammer.style.transform = `translate3d(${x - r.left}px,${y - r.top}px,0)`;};
+ const queue = e => {x = e.clientX;y = e.clientY;if(!frame) frame = requestAnimationFrame(paint);};
+ stage.addEventListener('pointerenter', e => {if(e.pointerType !== 'mouse') return;x = e.clientX;y = e.clientY;cancelAnimationFrame(frame);paint();stage.classList.add('is-aiming');});
+ stage.addEventListener('pointermove', e => {if(e.pointerType === 'mouse') queue(e);}, {passive:true});
+ // leave the hammer where it was so it fades out in place instead of jumping
+ stage.addEventListener('pointerleave', () => stage.classList.remove('is-aiming'));
+ stage.addEventListener('pointerdown', e => {
+  if(reduce || e.pointerType !== 'mouse') return;
+  swingAnim?.cancel();
+  swingAnim = swing.animate([{transform:'rotate(0)'},{transform:'rotate(-40deg)', offset:.4},{transform:'rotate(-32deg)', offset:.6},{transform:'rotate(0)'}], {duration:400, easing:'cubic-bezier(.3,0,.2,1)'});
+ });
 }
 /* ---------- FAQ: reversible height motion, including close ---------- */
 const faqMotion = new WeakMap();
