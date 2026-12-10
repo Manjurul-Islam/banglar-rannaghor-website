@@ -249,6 +249,13 @@ if(hs){
  window.addEventListener('br:lang', fit);
 }
 
+/* ---------- handi: hammer follows the pointer, swings on press ---------- */
+const hammerStage = $('.handi-stage');
+if(hammerStage){const stage = hammerStage;
+ stage.addEventListener('pointermove', e => {if(e.pointerType !== 'mouse') return;const r = stage.getBoundingClientRect();stage.classList.add('has-hammer');stage.style.setProperty('--hx', (e.clientX - r.left) + 'px');stage.style.setProperty('--hy', (e.clientY - r.top) + 'px');});
+ stage.addEventListener('pointerleave', () => {stage.classList.remove('has-hammer');stage.style.removeProperty('--hx');stage.style.removeProperty('--hy');});
+ stage.addEventListener('pointerdown', () => {if(reduce) return;stage.classList.remove('is-swing');void stage.offsetWidth;stage.classList.add('is-swing');setTimeout(() => stage.classList.remove('is-swing'), 420);});
+}
 /* ---------- FAQ: reversible height motion, including close ---------- */
 const faqMotion = new WeakMap();
 function animateFaq(d, open){

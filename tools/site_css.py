@@ -1223,14 +1223,19 @@ html[data-lang=bn] .fr-note-k{letter-spacing:0;text-transform:none;font-size:13p
 /* Cooking controls and matching message bubble. */
 .handi-actions .handi-crack,.handi-actions .handi-open-fridge{min-height:48px;padding:0 16px;font-size:14px;gap:8px;flex-shrink:0}
 .handi-actions .handi-crack .icon,.handi-actions .handi-open-fridge .icon{width:20px;height:20px;stroke-width:2}
-.handi-hint{position:absolute;z-index:4;bottom:calc(100% - 8px);left:50%;display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;width:260px;padding:16px;text-align:left;border:var(--bw) solid var(--ink);border-radius:16px;background:var(--ivory);color:var(--ink);box-shadow:3px 4px 0 var(--ink);opacity:0;visibility:hidden;transform:translate(-50%,10px) scale(.97);transform-origin:50% 100%;pointer-events:none;transition:opacity .25s ease,transform .35s var(--ease),visibility 0s .35s}
-.handi-hint::after{content:"";position:absolute;bottom:-8px;left:calc(50% - 7px);width:12px;height:12px;background:var(--ivory);border-right:var(--bw) solid var(--ink);border-bottom:var(--bw) solid var(--ink);transform:rotate(45deg)}
-.handi-hint-icon{display:grid;place-items:center;width:32px;height:32px;border:1.5px solid var(--ink);border-radius:50%;background:var(--sun)}
-.handi-hint-icon .icon{width:19px;height:19px;stroke-width:2}
-.handi-hint strong{display:block;font:800 17px/1.25 var(--display)}
-.handi-hint strong+span{display:block;margin-top:5px;font:500 13px/1.5 var(--body);color:var(--muted)}
-@media(hover:hover){.handi-stage:hover:not(.is-cracking):not(.is-broken) .handi-hint{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);transition-delay:0s}}
-.handi-stage:focus-visible .handi-hint{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);transition-delay:0s}
+/* hammer that follows the pointer over the handi, plus one short label */
+.handi-hammer{position:absolute;z-index:5;left:var(--hx,74%);top:var(--hy,30%);width:120px;height:120px;margin:-52px 0 0 -16px;opacity:0;pointer-events:none;transform:rotate(-35deg) scale(.6);transform-origin:52% 92%;transition:opacity .2s ease,transform .35s var(--pop);filter:drop-shadow(3px 3px 0 #2a1a12)}
+.handi-hammer svg{display:block;width:100%;height:100%;overflow:visible}
+.handi-smash{position:absolute;z-index:4;left:50%;bottom:calc(100% + 6px);padding:8px 16px;border:var(--bw) solid var(--ink);border-radius:999px;background:var(--ivory);box-shadow:var(--lift);font:800 16px/1.2 var(--display);font-variation-settings:var(--soft);color:var(--ink);white-space:nowrap;opacity:0;pointer-events:none;transform:translate(-50%,8px) rotate(-3deg) scale(.94);transition:opacity .22s ease,transform .35s var(--pop)}
+.handi-smash::after{content:"";position:absolute;left:calc(50% - 6px);bottom:-7px;width:10px;height:10px;background:var(--ivory);border-right:var(--bw) solid var(--ink);border-bottom:var(--bw) solid var(--ink);transform:rotate(45deg)}
+.handi-stage:is(:hover,:focus-visible):not(.is-cracking) .handi-smash{opacity:1;transform:translate(-50%,0) rotate(-3deg) scale(1)}
+.handi-stage:is(.has-hammer,:focus-visible) .handi-hammer{opacity:1;transform:rotate(-35deg) scale(1);animation:hammer-ready 1.1s ease-in-out .35s infinite}
+.handi-stage:is(.has-hammer,:focus-visible).is-swing .handi-hammer{animation:hammer-swing .4s cubic-bezier(.3,0,.2,1)}
+@keyframes hammer-ready{0%,100%{transform:rotate(-35deg)}50%{transform:rotate(-26deg)}}
+@keyframes hammer-swing{0%{transform:rotate(-12deg)}40%{transform:rotate(-72deg)}60%{transform:rotate(-64deg)}100%{transform:rotate(-35deg)}}
+@media(hover:hover) and (pointer:fine){.handi-stage.has-hammer{cursor:none}}
+@media(hover:none){.handi-hammer{display:none}}
+@media(prefers-reduced-motion:reduce){.handi-stage .handi-hammer{animation:none!important}}
 @media(max-width:374px){.handi-actions .handi-crack,.handi-actions .handi-open-fridge{padding-inline:12px;font-size:13px;gap:6px}}
 /* Plain comma-separated ingredients; continuation lines retain the list column. */
 .fr-note-need>.fr-note-k{min-height:0;line-height:1.5;font-size:13px;font-weight:700}
