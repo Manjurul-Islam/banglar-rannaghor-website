@@ -322,7 +322,7 @@ if(page === 'recipe' && $('#cook-dialog')){
  const prev = $('[data-cook=prev]', cook), next = $('[data-cook=next]', cook), prog = $('#cook-progress'), meter = $('#cook-meter'), txt = $('#cook-step'), start = $('#start-cook');
  const keys = {step:`br:cook:${slug}:step`, check:`br:cook:${slug}:ingredients`};
  const checks = $$('[data-ingredient]'), stored = store.get(keys.check, []), on = new Set(Array.isArray(stored) ? stored : []);
- const count = () => {const k = checks.filter(x => x.checked).length;$('#prep-count').innerHTML = L(`${k} of ${checks.length} ready`, `${bnum(checks.length)}টির মধ্যে ${bnum(k)}টি তৈরি`);};
+ const count = () => {const k = checks.filter(x => x.checked).length;$('#reset-ingredients').disabled = !k;$('#prep-count').innerHTML = L(`${k} of ${checks.length} ready`, `${bnum(checks.length)}টির মধ্যে ${bnum(k)}টি তৈরি`);};
  checks.forEach((x, i) => {x.checked = on.has(i);x.addEventListener('change', () => {x.checked ? on.add(i) : on.delete(i);store.set(keys.check, [...on]);count();});});count();
  $('#reset-ingredients').addEventListener('click', () => {checks.forEach(x => x.checked = false);on.clear();store.set(keys.check, []);count();});
  let i = Math.min(Math.max(steps.length - 1, 0), Math.max(0, Math.floor(Number(store.get(keys.step, 0)) || 0))), wake = null;
@@ -452,7 +452,7 @@ if(page === 'fridge' && window.BR_FRIDGE && $('[data-fridge]')){
    if(!codes.length) continue;
    const limit = q || st.open.has(g) ? codes.length : 10, vis = codes.filter((c, i) => i < limit || st.have.has(c)), on = codes.filter(c => st.have.has(c)).length;
    html += `<div class="fr-grp"><h3>${icon(GICON[g])}${L(en, bn)}${on ? `<b>${LN(on)}</b>` : ''}</h3><div class="fr-chips">`
-    + vis.map(c => `<button type="button" class="fr-chip" data-fr-ing="${c}" aria-pressed="${st.have.has(c)}"><svg class="icon fr-tick" aria-hidden="true"><use href="#i-check"/></svg>${nameL(c)}</button>`).join('') + '</div>'
+    + vis.map(c => `<button type="button" class="fr-chip" data-fr-ing="${c}" aria-pressed="${st.have.has(c)}"><svg class="icon fr-tick" aria-hidden="true"><use href="#i-checkcircle"/></svg>${nameL(c)}</button>`).join('') + '</div>'
     + (vis.length < codes.length ? `<button type="button" class="fr-more" data-fr-open="${g}">${L(`Show ${codes.length - vis.length} more`, `আরও ${bnum(codes.length - vis.length)}টি দেখুন`)}</button>` : '') + '</div>';
   }
   $('[data-fr-groups]').innerHTML = html || `<p class="fr-nothing">${L('No ingredient by that name yet.', 'এই নামে কোনো উপকরণ নেই।')}</p>`;
@@ -536,6 +536,23 @@ if(page === 'fridge' && window.BR_FRIDGE && $('[data-fridge]')){
  // phones: the floating "See recipes" button steps aside once the results are on screen
  if('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(en => jump.classList.toggle('is-off', en.isIntersecting)), {rootMargin: '0px 0px -40% 0px'}).observe($('#fr-results'));
  meals();render();
+}
+/* ---------- fridge page: smart swaps search + expand ---------- */
+const swapsBox = $('[data-swaps]');
+if(swapsBox){
+ const more = $('#swaps-more', swapsBox), tog = $('[data-swaps-toggle]', swapsBox), lab = $('[data-swaps-label]', swapsBox), q = $('#swap-q', swapsBox), clr = $('[data-swap-clear]', swapsBox), empty = $('[data-swaps-empty]', swapsBox), wrap = $('.swaps-all', swapsBox);
+ const cards = $$('.swap-card', swapsBox), allLabel = lab.innerHTML;
+ let open = false;
+ const setOpen = v => {open = v;more.hidden = !v;tog.setAttribute('aria-expanded', String(v));lab.innerHTML = v ? L('Show fewer swaps', 'কম দেখান') : allLabel;if(v && !reduce) popIn(more);};
+ tog.addEventListener('click', () => {const was = open;setOpen(!open);if(was) $('#swaps-title').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'});});
+ const run = () => {
+  const t = norm(q.value);clr.hidden = !t;
+  if(!t){cards.forEach(c => c.hidden = false);more.hidden = !open;wrap.hidden = false;empty.hidden = true;return;}
+  let n = 0;cards.forEach(c => {const hit = norm(c.dataset.swapText).includes(t);c.hidden = !hit;if(hit) n++;});
+  more.hidden = false;wrap.hidden = true;empty.hidden = !!n;
+ };
+ q.addEventListener('input', run);
+ clr.addEventListener('click', () => {q.value = '';run();q.focus();});
 }
 /* ---------- Individual recipe sharing: no third-party scripts or automatic posts ---------- */
 const shareBox = $('[data-recipe-share]');

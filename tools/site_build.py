@@ -216,7 +216,7 @@ def home():
         act = ' is-active' if on else ''
         label = A('aria-label', 'Open the ' + r['title'] + ' recipe', tl_plain(r) + ' রেসিপি খুলুন')
         hero_imgs += f'<a class="hero-slide{act}" href="{url(r)}" tabindex="{tab}"{hidden} {label}><img src="{r["img"]}" alt="{E(alt)}" width="1080" height="1080" {load}></a>'
-        hero_notes += f'<span class="note-slide{act}"{hidden}><a href="{url(r)}" tabindex="{tab}"><strong>{L(*nm)}</strong></a><span class="note-meta">{L(*meta)} · {L("Est.", "প্রায়")} {tm(r["time"])}</span></span>'
+        hero_notes += f'<span class="note-slide{act}"{hidden}><a href="{url(r)}" tabindex="{tab}"><strong>{L(*nm)}</strong></a><span class="note-meta">{L(*meta)}</span></span>'
     now_l = L('now', 'এখন')
     meal_tabs = ''.join(f'<button type="button" class="meal-tab" data-meal="{k}" aria-pressed="false">{icon(ic)}{L(en, bn)}<span class="meal-now">{now_l}</span></button>' for k, ic, en, bn in MEALS)
     body = f'''{defs}
@@ -230,7 +230,7 @@ def home():
  </div>
  <figure class="hero-figure" data-hero-slider>
   <div class="arch arch-photo arch-lift hero-arch">{hero_imgs}</div>
-  {sticker('check', 'Tested<br>at home', 'ঘরে<br>পরীক্ষিত', 'st-hero')}
+  {sticker('checkcircle', 'Tested<br>at home', 'ঘরে<br>পরীক্ষিত', 'st-hero')}
   <figcaption class="note-card"><span class="eyebrow">{L('On the stove this week', 'এই সপ্তাহের চুলায়')}</span><span class="note-stack">{hero_notes}</span></figcaption>
  </figure>
 </section>
@@ -360,7 +360,7 @@ def recipe_page(r):
  {photo}
 </div></section>
 <div class="recipe-body wrap" id="recipe-card">
- <aside class="ingredient-panel" aria-labelledby="ingredients"><div class="panel-head"><h2 id="ingredients">{L('Ingredients', 'উপকরণ')}</h2><output id="prep-count"></output></div>{note}<ul class="ingredient-list">{ing}</ul><button type="button" class="link-arrow" id="reset-ingredients">{icon('close')}{L('Uncheck all', 'সব টিক তুলে দিন')}</button></aside>
+ <aside class="ingredient-panel" aria-labelledby="ingredients"><div class="panel-head"><h2 id="ingredients">{L('Ingredients', 'উপকরণ')}</h2><output id="prep-count"></output></div>{note}<ul class="ingredient-list">{ing}</ul><button type="button" class="link-arrow" id="reset-ingredients" disabled>{icon('close')}{L('Uncheck all', 'সব টিক তুলে দিন')}</button></aside>
  <section class="method" aria-labelledby="method"><div class="panel-head"><h2 id="method">{L('Method', 'রান্নার ধাপ')}</h2><button type="button" class="btn btn-sun btn-sm" data-cook-shortcut>{icon('flame')}{L('Cook mode', 'রান্নার মোড')}</button></div><ol class="step-list">{method}</ol></section>
 </div>
 
@@ -655,7 +655,7 @@ def fridge():
         short_en = re.sub(r'\s*\(.*?\)', '', ne).split(' / ')[0]
         short_bn = re.sub(r'\s*\(.*?\)', '', nb).split(' / ')[0]
         ic = {'greenchili':'chili','cilantro':'leaf','yogurt':'milk','ghee':'milk','lemon':'leaf','flour':'wheat','milk':'milk','tomato':'leaf','rice':'rice','aromarice':'rice','beef':'steak','mutton':'steak','fish':'fish','paneer':'milk','mint':'leaf','cream':'milk','milkpowder':'milk','condensed':'milk','coconutmilk':'milk','cheese':'milk','atta':'wheat','besan':'wheat','riceflour':'wheat','cornflour':'wheat','breadcrumbs':'bread'}.get(c, 'basket')
-        return (f'<article class="swap-card"><p class="swap-no">{icon(ic)}{L(f"No {E(short_en.lower())}?", f"{short_bn} নেই?")}</p>'
+        return (f'<article class="swap-card" data-swap-text="{E((ne + " " + nb + " " + en + " " + bn + " " + fen + " " + fbn).lower())}"><p class="swap-no">{icon(ic)}{L(f"No {E(short_en.lower())}?", f"{short_bn} নেই?")}</p>'
                 f'<p class="swap-use">{L(E(en), E(bn))}</p><p class="swap-for"><b>{L("Works for", "যেখানে চলে")}:</b> {L(E(fen), E(fbn))}</p></article>')
     top, rest = order[:9], order[9:]
     faq = [(('Do I have to tick every spice?', 'সব মসলা কি টিক দিতে হবে?'), ('No. Leave “I have the usual spices” switched on and we assume turmeric, chili powder, cumin, coriander, garam masala and whole spices. Switch it off to tick spices one by one.', 'না। “সাধারণ মসলা আছে” চালু রাখলে আমরা ধরে নিই হলুদ, মরিচ, জিরা, ধনে, গরম মসলা আর গোটা মসলা আছে। আলাদা করে টিক দিতে চাইলে এটি বন্ধ করুন।')),
@@ -691,10 +691,13 @@ def fridge():
  <div class="section-head"><div><p class="eyebrow">{L('How it sorts', 'কীভাবে সাজায়')}</p><h2 id="fr-how-title">{L('Four piles, so you know <em>what’s next</em>', 'চার ভাগে, যাতে বোঝেন <em>এরপর কী</em>')}</h2></div><p>{L(f'Every one of our {n} recipes is tagged with what it needs. Tick your kitchen and each recipe lands in one of these.', f'আমাদের {num(n)}টি রেসিপির প্রতিটিতে কী লাগে তা চিহ্নিত করা আছে। আপনার রান্নাঘরে কী আছে টিক দিলে প্রতিটি রেসিপি এর একটায় পড়ে।')}</p></div>
  <div class="fr-how">{how}</div>
 </div></section>
-<section class="section" aria-labelledby="swaps-title"><div class="wrap">
- <div class="section-head"><div><p class="eyebrow">{L('Smart swaps', 'বুদ্ধির বদল')}</p><h2 id="swaps-title">{L('Out of something? <em>Use this.</em>', 'কিছু ফুরিয়ে গেছে? <em>এটা দিন।</em>')}</h2></div><p>{L('Tested stand-ins from our kitchen, and where they work. The finder uses these to fill the “one easy swap” pile.', 'আমাদের রান্নাঘরে পরীক্ষা করা বিকল্প, আর কোথায় চলে। “একটা সহজ বদলে” ভাগটা এগুলো দিয়েই ভরে।')}</p></div>
+<section class="section" aria-labelledby="swaps-title" data-swaps><div class="wrap">
+ <div class="section-head swaps-head"><div class="swaps-title"><p class="eyebrow">{L('Smart swaps', 'বুদ্ধির বদল')}</p><h2 id="swaps-title">{L('Out of something? <em>Use this.</em>', 'কিছু ফুরিয়ে গেছে? <em>এটা দিন।</em>')}</h2><p>{L('Tested stand-ins from our kitchen, and where they work. The finder uses these to fill the “one easy swap” pile.', 'আমাদের রান্নাঘরে পরীক্ষা করা বিকল্প, আর কোথায় চলে। “একটা সহজ বদলে” ভাগটা এগুলো দিয়েই ভরে।')}</p></div>
+  <div class="search-field swap-search" role="search">{icon('search')}<label class="sr-only" for="swap-q">{L('Search swaps', 'বিকল্প খুঁজুন')}</label><input type="search" id="swap-q" {A('placeholder', 'Search an alternative, e.g. ghee', 'বিকল্প খুঁজুন, যেমন ঘি')} autocomplete="off"><button type="button" class="swap-clear" data-swap-clear hidden {A('aria-label', 'Clear search', 'খোঁজা মুছুন')}>{icon('close')}</button></div></div>
  <div class="swaps">{''.join(swap_card(c) for c in top)}</div>
- <details class="swaps-all"><summary class="btn btn-outline">{L(f'All {len(order)} swaps', f'সব {num(len(order))}টি বদল')}{icon('chev')}</summary><div class="swaps">{''.join(swap_card(c) for c in rest)}</div></details>
+ <div class="swaps swaps-more" id="swaps-more" hidden>{''.join(swap_card(c) for c in rest)}</div>
+ <p class="swaps-empty" data-swaps-empty hidden>{icon('search')}<span>{L('No swap matches that yet. Try another ingredient.', 'এই নামে কোনো বিকল্প নেই। অন্য উপকরণ লিখে দেখুন।')}</span></p>
+ <div class="swaps-all"><button type="button" class="btn btn-outline" data-swaps-toggle aria-expanded="false" aria-controls="swaps-more"><span data-swaps-label>{L(f'All {len(order)} swaps', f'সব {num(len(order))}টি বদল')}</span>{icon('chev')}</button></div>
 </div></section>
 <section class="section band band-paper2 scallop"><div class="wrap faq-wrap"><div class="section-head stack"><h2>{L('Good <em>questions</em>', 'ভালো <em>প্রশ্ন</em>')}</h2><p>{L('Can’t find a dish you love? <a href="/recipes/">Browse every recipe</a>.', 'পছন্দের খাবার পাচ্ছেন না? <a href="/recipes/">সব রেসিপি দেখুন</a>।')}</p></div><div class="faqs">{faq_html}</div></div></section>
 <script src="/fridge.js?v={V}"></script>'''
